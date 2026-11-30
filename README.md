@@ -3,6 +3,16 @@
 인스크립션 풍(어두운 방 · 촛불 · 나무 판 · 손에 든 카드)의 3D 증강 오목 프로토타입입니다.
 Three.js(r128)를 `js/`에 포함해서 **빌드·설치 없이** `index.html`을 브라우저로 열면 바로 실행됩니다.
 
+## 다운로드
+
+[![Windows](https://img.shields.io/badge/Windows-exe-0078D6?logo=windows)](https://github.com/DOGE1420/2.5D-Gomoku-Mayhem/releases/download/pc/GomokuMayhem.exe)
+[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple)](https://github.com/DOGE1420/2.5D-Gomoku-Mayhem/releases/download/pc/GomokuMayhem-mac-arm64.zip)
+[![macOS Intel](https://img.shields.io/badge/macOS-Intel-555555?logo=apple)](https://github.com/DOGE1420/2.5D-Gomoku-Mayhem/releases/download/pc/GomokuMayhem-mac-x64.zip)
+[![Android](https://img.shields.io/badge/Android-APK-3DDC84?logo=android)](https://github.com/DOGE1420/2.5D-Gomoku-Mayhem/releases/download/apk/gomoku-mayhem.apk)
+
+- Windows: "추가 정보 → 실행" · macOS: "손상됨"이 뜨면 `xattr -cr "Gomoku Mayhem.app"` · Android: 출처를 알 수 없는 앱 설치 허용
+- main에 푸시할 때마다 자동으로 새로 빌드됩니다.
+
 ## 실행
 
 - **윈도우**: `run.bat` 더블클릭 / **맥·리눅스**: `run.sh` 실행 → 브라우저에서 `http://localhost:8000` 이 열립니다. (Python 필요)
