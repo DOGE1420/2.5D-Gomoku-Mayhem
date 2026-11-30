@@ -145,8 +145,15 @@ function netJoin(code) {
   if (NET.ref) return;
   var db = netDb(); if (!db) { setLobbyNote('net.noConfig'); return; }
   if (!/^[A-Z0-9]{5}$/.test(code)) { setLobbyNote(code ? 'net.noRoom' : 'lobby.noCode'); return; }
-  var ref = db.ref('rooms/' + code), why = null;
+  var ref = db.ref('rooms/' + code);
   netNote('net.connecting'); netTimeout();
+  ref.child('host').once('value', function (h) {
+    if (h.val() === null) { netNote('net.noRoom'); return; }
+    netJoinTx(ref);
+  }, function () { netNote('net.error'); });
+}
+function netJoinTx(ref) {
+  var why = null, code = ref.key;
   ref.transaction(function (cur) {
     if (cur === null) { why = 'net.noRoom'; return null; }
     if (cur.guest) { why = 'net.full'; return; }
