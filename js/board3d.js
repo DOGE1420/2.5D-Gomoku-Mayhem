@@ -10,6 +10,7 @@ function updateHUD() {
   if (!G) return;
   var who = function (p) { return t(p === BLACK ? 'who.black' : 'who.white'); };
   var tx = G.alk ? t('turn.alk', { who: who(G.alk.order[G.alk.idx]) }) : t(G.current === BLACK ? 'turn.black' : 'turn.white');
+  if (gameMode === 'online' && !G.gameOver) tx += ' · ' + t((G.alk ? G.alk.order[G.alk.idx] : G.current) === humanColor ? 'net.me' : 'net.opp');
   var b = [];                                   // 작은 상태 표시만
   if (G.next.giant === G.current) b.push('[[rock]]');
   if (G.winOver[G.current]) b.push(t('hud.win4'));

@@ -1,10 +1,10 @@
 /* 메인 화면 — 모드 선택 · 설정(움직임 줄이기, 배경 음악) · 언어 · 멀티플레이 로비 · 화면 전환
  * 화면: 'menu'(메인) → 'game'(게임) / 'lobby'(멀티플레이 방). 게임 화면에서만 판 입력을 받음.
- * 봇전·온라인 연결은 아직 없음 (버튼과 화면만).
+ * 온라인 대전은 js/net.js (Firebase).
  */
 'use strict';
 
-var curScreen = 'menu', gameMode = 'local';   // gameMode: 'local' | 'tutorial' | 'bot' | 'campaign'
+var curScreen = 'menu', gameMode = 'local';   // gameMode: 'local' | 'tutorial' | 'bot' | 'campaign' | 'online'
 function $(id) { return document.getElementById(id); }
 
 /* ---------------- 화면 전환 ---------------- */
@@ -155,9 +155,10 @@ function endGameScreens() {                      // 진행 중이던 게임 화�
 }
 function startLocal() { endGameScreens(); botStop(); gameMode = 'local'; setMenuNote(null); bgmNewGame(); showScreen('game'); reset(); }
 function showMenu() {
+  if (typeof netLeave === 'function') netLeave();
   endGameScreens(); botStop(); gameMode = 'local'; reset({}); showScreen('menu');   // 빈 판을 배경으로 보여 줌
 }
-function restartGame() { if (gameMode === 'campaign' && typeof camp !== 'undefined' && camp) { campStart(); return; } if (gameMode === 'bot') { endGameScreens(); showScreen('side'); } else if (gameMode === 'tutorial' && tut) tutStage(tut.step); else { bgmNewGame(); syncBgm(); reset(); } }
+function restartGame() { if (gameMode === 'online') { netLeave(); endGameScreens(); botStop(); gameMode = 'local'; reset({}); openLobby(); return; } if (gameMode === 'campaign' && typeof camp !== 'undefined' && camp) { campStart(); return; } if (gameMode === 'bot') { endGameScreens(); showScreen('side'); } else if (gameMode === 'tutorial' && tut) tutStage(tut.step); else { bgmNewGame(); syncBgm(); reset(); } }
 $('modeLocal').addEventListener('click', startLocal);
 function botLevelName(n) { return n === 20 ? t('bot.ultimate') : t('bot.lv', { n: n }); }
 function renderLevelButtons() {
@@ -179,7 +180,8 @@ $('sideOptions').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-side]'); if (!b) return;
   endGameScreens(); gameMode = 'bot'; botStart(b.dataset.side); bgmNewGame(); showScreen('game'); reset();
 });
-$('modeMp').addEventListener('click', function () { setLobbyNote(null); $('roomCodeBox').classList.remove('show'); $('joinCode').value = ''; setMenuNote(null); showScreen('lobby'); });
+function openLobby() { setLobbyNote(null); $('roomCodeBox').classList.remove('show'); $('joinCode').value = ''; setMenuNote(null); showScreen('lobby'); }
+$('modeMp').addEventListener('click', openLobby);
 $('menuBtn').addEventListener('click', function () { closeSettings(); showMenu(); });
 // 포기: 눌러 보면 한 번 더 확인 → 지금 차례(봇전에서는 내 쪽)가 포기하고 결과 배너에서 '다시 하기'로 새 게임
 var giveUpArm = null;
@@ -198,13 +200,17 @@ $('giveUpBtn').addEventListener('click', function () {
 $('bannerMenu').addEventListener('click', showMenu);
 
 /* ---------------- 멀티플레이 로비 ---------------- */
-$('lobbyBack').addEventListener('click', function () { $('roomCodeBox').classList.remove('show'); showScreen('menu'); });
+$('lobbyBack').addEventListener('click', function () { netLeave(); setLobbyNote(null); showScreen('menu'); });
 $('firstOptions').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-first]'); if (!b) return;
   [].forEach.call($('firstOptions').children, function (x) { x.setAttribute('aria-checked', String(x === b)); });
 });
-$('createRoom').addEventListener('click', function () { setLobbyNote('lobby.unavailable'); });   // 온라인 서버는 아직 없음
-$('joinRoom').addEventListener('click', function () { fixCodeInput(); setLobbyNote($('joinCode').value ? 'lobby.unavailable' : 'lobby.noCode'); });
+$('createRoom').addEventListener('click', function () {
+  var b = $('firstOptions').querySelector('[aria-checked="true"]');
+  netCreate(b ? b.dataset.first : 'random');
+});
+$('joinRoom').addEventListener('click', function () { fixCodeInput(); netJoin($('joinCode').value); });
+$('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('joinRoom').click(); });
 // 방 코드 입력: 대문자 영문·숫자만. 한글(두벌식)·러시아어·일본어 자판으로 쳐도 같은 자리의 영문으로 바꿈
 var KO_KEY = { 'ㅂ': 'Q', 'ㅈ': 'W', 'ㄷ': 'E', 'ㄱ': 'R', 'ㅅ': 'T', 'ㅛ': 'Y', 'ㅕ': 'U', 'ㅑ': 'I', 'ㅐ': 'O', 'ㅔ': 'P',
   'ㅁ': 'A', 'ㄴ': 'S', 'ㅇ': 'D', 'ㄹ': 'F', 'ㅎ': 'G', 'ㅗ': 'H', 'ㅓ': 'J', 'ㅏ': 'K', 'ㅣ': 'L',

@@ -239,6 +239,7 @@ function botCounterYes(cardId) {
 
 /* ---------------- 매 프레임: 봇이 할 일이 있으면 한 가지씩 ---------------- */
 function botTick(dt) {
+  if (typeof NET !== 'undefined' && NET.on) { netTick(); return; }        // 온라인: 상대 자리는 봇 대신 상대가 보낸 행동 (js/net.js)
   if (botThinking) return;
   if (!botColor || curScreen !== 'game' || !G || G.gameOver || busy > 0) return;
   if (typeof dlgOpen === 'function' && dlgOpen()) return;                    // 캠페인 대화 중에는 기다림
