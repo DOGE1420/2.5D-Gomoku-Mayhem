@@ -108,6 +108,7 @@ function syncMarkers() {
 
 /* ---------------- 돌·벽 3D 조작 ---------------- */
 function addStoneMesh(r, c, color, animate) {
+  dropMesh(r, c);                                                    // 같은 칸에 남은 모델이 있으면 치움
   var m = makeStone(color), p = cellAt(r, c);
   m.userData.kind = 'stone'; m.userData.color = color;
   if (Rules.isDark(G)) { m.visible = false; animate = false; }      // 실명 중: 떨어지는 연출도 없이 처음부터 안 보이게 (어둠 위로 돌이 보이면 위치가 드러남)
@@ -129,6 +130,7 @@ function wallMaterial(style) {
 }
 function addWallMesh(r, c, animate) {
   if (wallStyle(r, c) === 'giant') return ensureGiant(Rules.giantAt(G, r, c), animate);
+  dropMesh(r, c);
   var style = wallStyle(r, c), h = style === 'ice' ? 0.7 : 0.8;
   var w = new THREE.Mesh(new THREE.BoxGeometry(0.86, h, 0.86), wallMaterial(style));
   w.castShadow = true; w.receiveShadow = true; w.userData.kind = 'wall'; w.userData.style = style;
@@ -280,6 +282,11 @@ function syncBoard() {
     m.visible = !Rules.isDark(G);                                     // 눈 감고 두기: 판이 어두운 동안 돌이 안 보임
   }
   darkMesh.visible = Rules.isDark(G);
+  if (typeof alkUI === 'undefined' || !alkUI) {                         // 판 배열에서 빠진 채 화면에만 남은 돌 치우기
+    var live = new Set();
+    for (var lr = 0; lr < N; lr++) for (var lc = 0; lc < N; lc++) if (meshes[lr][lc]) live.add(meshes[lr][lc]);
+    scene.children.filter(function (o) { return o.userData && o.userData.kind === 'stone' && !live.has(o); }).forEach(function (o) { scene.remove(o); });
+  }
   Object.keys(giantMeshes).forEach(function (k) {                       // 사라진 거대한 돌의 모델 정리
     var q = k.split(',');
     if (!G.giants.some(function (g) { return g.r === +q[0] && g.c === +q[1]; })) removeGiantMesh(k);
@@ -302,8 +309,8 @@ function highlightLine(line, cells) {
 var handDirty = false, peekMeshes = [];
 // 여러 돌을 동시에 옮김 (지진 · 모래폭풍). jitter: 흔들림 세기
 function moveMany(moves, jitter) {
-  var old = meshes, nm = [];
-  for (var r = 0; r < N; r++) { nm.push(new Array(N).fill(null)); for (var c = 0; c < N; c++) if (old[r][c] && old[r][c].userData.kind === 'wall') nm[r][c] = old[r][c]; }
+  var old = meshes, nm = old.map(function (row) { return row.slice(); });   // 안 움직인 돌도 그대로 둠 (빠뜨리면 화면에만 남는 유령 돌이 생김)
+  moves.forEach(function (mv) { nm[mv.from.r][mv.from.c] = null; });
   moves.forEach(function (mv) {
     var mm = old[mv.from.r][mv.from.c]; if (!mm) return;
     nm[mv.to.r][mv.to.c] = mm;
