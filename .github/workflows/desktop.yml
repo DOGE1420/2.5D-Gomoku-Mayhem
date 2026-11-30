@@ -1,0 +1,69 @@
+name: PC app (Windows exe · macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'tests/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: LFS cache key
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-ids
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ runner.os }}-${{ hashFiles('.lfs-ids') }}
+      - name: LFS pull
+        run: git lfs pull && ls -la assets/models
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Game files
+        run: |
+          mkdir -p desktop/app
+          cp -r index.html js assets desktop/app/
+          rm -rf "desktop/app/assets/models/Animated Robot by Quaternius"
+
+      - name: Build
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder ${{ matrix.target }} --publish never
+          ls -la dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view pc >/dev/null 2>&1 || gh release create pc --title "PC (Windows · macOS)" --notes "최신 main 빌드" --latest=false || true
+          for f in desktop/dist/GomokuMayhem*.exe desktop/dist/GomokuMayhem-mac-*.zip; do
+            [ -f "$f" ] && gh release upload pc "$f" --clobber
+          done
+          true

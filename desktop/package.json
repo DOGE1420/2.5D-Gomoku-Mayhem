@@ -1,0 +1,21 @@
+{
+  "name": "gomoku-mayhem",
+  "productName": "Gomoku Mayhem",
+  "version": "1.0.0",
+  "description": "증강 오목",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "38.8.6",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.doge1420.gomokumayhem",
+    "productName": "Gomoku Mayhem",
+    "asar": false,
+    "files": ["main.js", "app/**/*"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "artifactName": "GomokuMayhem.exe" },
+    "mac": { "target": [{ "target": "zip", "arch": ["x64", "arm64"] }], "artifactName": "GomokuMayhem-mac-${arch}.zip", "identity": null },
+    "publish": null
+  }
+}
