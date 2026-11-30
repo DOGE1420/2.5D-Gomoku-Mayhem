@@ -9,7 +9,7 @@ function $(id) { return document.getElementById(id); }
 
 /* ---------------- 화면 전환 ---------------- */
 function showScreen(name) {
-  curScreen = name; if (typeof closeSettings === 'function') closeSettings();   // 화면이 바뀌면 설정 창은 닫음 (게임 안/밖 모양이 다름)
+  curScreen = name; if (typeof closeSettings === 'function') closeSettings(); if (typeof closeHistory === 'function') closeHistory();   // 화면이 바뀌면 설정 창은 닫음 (게임 안/밖 모양이 다름)
   if (name === 'menu' && typeof syncBotLock === 'function') syncBotLock();
   $('menu').classList.toggle('show', name === 'menu');
   $('lobby').classList.toggle('show', name === 'lobby');
@@ -27,7 +27,7 @@ function applyStaticI18n() {
   document.querySelectorAll('[data-i18n]').forEach(function (el) { el.innerHTML = H(t(el.dataset.i18n)); });
   document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
   $('langBtn').textContent = t('lang.toggle'); $('langBtn').setAttribute('aria-label', t('lang.aria'));
-  $('bgmMute').setAttribute('aria-label', t('settings.bgmMute')); $('sfxMute').setAttribute('aria-label', t('settings.sfxMute')); $('settingsClose').setAttribute('aria-label', t('settings.close')); $('settingsBtn').setAttribute('aria-label', t('settings')); if (typeof renderQualityUi === 'function') renderQualityUi();
+  $('bgmMute').setAttribute('aria-label', t('settings.bgmMute')); $('sfxMute').setAttribute('aria-label', t('settings.sfxMute')); $('settingsClose').setAttribute('aria-label', t('settings.close')); $('settingsBtn').setAttribute('aria-label', t('settings')); $('historyBtn').setAttribute('aria-label', t('history')); $('historyClose').setAttribute('aria-label', t('history.close')); if (typeof histRender === 'function') histRender(); if (typeof renderQualityUi === 'function') renderQualityUi();
   renderLevelButtons(); applyIcons(); setTopView(topGoal > 0.5, true);      // 판 보기 / 카드 보기 버튼
   if (menuNoteKey) $('menuNote').textContent = t(menuNoteKey);
   if (lobbyNoteKey) $('lobbyStatus').textContent = t(lobbyNoteKey);
@@ -70,6 +70,7 @@ document.addEventListener('click', function () { if (curScreen !== 'game') close
 window.addEventListener('keydown', function (e) {                         // ESC: 설정 창 열기 / 닫기
   if (e.key !== 'Escape' || e.repeat) return;
   if (typeof skipTutOpen === 'function' && skipTutOpen()) return;          // 튜토리얼 건너뛰기 창이 먼저 (campaign.js)
+  if (typeof historyOpen === 'function' && historyOpen()) return;          // 카드 기록 창이 열려 있으면 그것부터 닫음 (history.js)
   if (settingsOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeSettings(); return; }
   if (typeof roomLoad !== 'undefined' && !roomLoad.done) return;            // 로딩 화면 중에는 열지 않음
   if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') return;   // 방 코드 입력 중

@@ -316,6 +316,7 @@ function mapIndexOf(name) { var ms = getMaps(); for (var i = 0; i < ms.length; i
 // 이벤트 하나를 연출하고, 다음 이벤트까지 기다릴 시간(초)을 돌려줌
 function handleEvent(e) {
   if (typeof enemyReact === 'function') enemyReact(e);
+  if (typeof histOnEvent === 'function') histOnEvent(e);
   var p, m, i;
   switch (e.t) {
     case 'place': addStoneMesh(e.r, e.c, e.p, true); sfx('place'); return 0.3;

@@ -10,6 +10,7 @@ function reset(opts) {
   for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { if (meshes[r][c]) scene.remove(meshes[r][c]); meshes[r][c] = null; }
   if (alkUI) alkUI.meshes.forEach(function (m) { if (m) scene.remove(m); });
   Object.keys(giantMeshes).forEach(function (k) { scene.remove(giantMeshes[k]); }); giantMeshes = {};
+  if (typeof histReset === 'function') histReset();
   G = Rules.create(opts === undefined || (opts && opts.type) ? { legends: true, ability: 'random', map: 'random' } : opts); anims.length = 0; busy = 0; tradeFirst = null; alkUI = null; alkAcc = 0;
   closeDraftUI(); aimBand.visible = aimDir.visible = false;
   elBanner.style.display = 'none'; setTopView(false, true); clearPlayed(); clearBurns();

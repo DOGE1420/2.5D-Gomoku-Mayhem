@@ -94,6 +94,29 @@
   #skipTut .btn { position: static; flex: 1; padding: 10px 8px; font-size: 15px; background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; transition: border-color .15s, color .15s; }
   #skipTut .btn:hover { border-color: #b8903c; color: #fff1c8; }
   #skipTut .btn:focus-visible { outline: 2px solid #e8c062; outline-offset: 2px; }
+  /* 사용한 카드 기록: 오른쪽에서 나오는 판 (설정 창과 같은 색) */
+  #historyBtn { display: none; } body.in-game #historyBtn { display: inline-flex; align-items: center; gap: 4px; }
+  #historyCount { font-size: 12px; color: #d6b46a; font-variant-numeric: tabular-nums; } #historyCount:empty { display: none; }
+  #historyShade { position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  #historyShade.show { opacity: 1; visibility: visible; transition: opacity .3s; }
+  #historyPanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 57; width: min(300px, 86vw); box-sizing: border-box; display: flex; flex-direction: column; padding: 20px 16px 16px; padding-top: max(20px, env(safe-area-inset-top)); padding-right: max(16px, env(safe-area-inset-right));
+    background: radial-gradient(ellipse 90% 40% at 100% 0%, rgba(255,160,60,.10), rgba(255,160,60,0) 70%), linear-gradient(180deg, #231609, #160d05); color: #f1e2b8; border-left: 1px solid #8a6a36; box-shadow: -16px 0 44px rgba(0,0,0,.8);
+    transform: translateX(105%); visibility: hidden; transition: transform .34s cubic-bezier(.2,.9,.25,1.05), visibility 0s .34s; }
+  #historyPanel.show { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.2,.9,.25,1.05); }
+  #historyPanel .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } #historyPanel .shead .title { flex: 1; font-size: 20px; letter-spacing: 3px; color: #f1dca4; }
+  #historyClose { position: static; padding: 4px 10px; font-size: 16px; background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; }
+  #historyList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+  #historyList .hrow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 8px; text-align: left; font: inherit; font-size: 15px; color: #e8d6a8; background: #1d1309; border: 1px solid #3e2c16; border-radius: 6px; cursor: pointer; transition: border-color .15s, color .15s; }
+  #historyList .hrow:hover, #historyList .hrow:focus-visible { border-color: #b8903c; color: #fff1c8; outline: none; }
+  #historyList .hrow img { width: 34px; height: 51px; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+  #historyList .hwho { flex: none; display: flex; } #historyList .hwho .ic { width: 18px; height: 18px; }
+  #historyList .hname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #historyList .hempty { color: #8f7c58; font-size: 14px; text-align: center; margin-top: 24px; }
+  #cardHover { position: fixed; z-index: 58; pointer-events: none; aspect-ratio: 2 / 3; opacity: 0; transition: opacity .15s; filter: drop-shadow(0 10px 24px rgba(0,0,0,.85)); }
+  #cardHover.show { opacity: 1; }
+  #cardPeek { position: fixed; inset: 0; z-index: 59; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); cursor: pointer; }
+  #cardPeek.show { display: flex; } #cardPeek img { height: min(78vh, 135vw, 560px); filter: drop-shadow(0 14px 34px rgba(0,0,0,.9)); }
+  @media (prefers-reduced-motion: reduce) { #historyPanel, #historyPanel.show, #historyShade, #historyShade.show { transition: none; } }
   /* 설정: 화면 위에서 내려오는 판 (ESC 또는 오른쪽 위 톱니 버튼) */
   #settingsShade { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
   #settingsShade.show { opacity: 1; visibility: visible; transition: opacity .3s; }
@@ -196,6 +219,7 @@
 <div id="totemFlash"></div>
 <div id="loading"><div class="lt" data-i18n="title">증강 오목</div><div class="lbar"><div id="loadBar"></div></div><div class="ls" data-i18n="loading">방을 불러오는 중…</div><div id="loadText"></div></div>
 <div id="topControls">
+  <button id="historyBtn" class="btn" aria-label="사용한 카드" data-ico="cards"><span id="historyCount"></span></button>
   <button id="settingsBtn" class="btn" aria-label="설정" data-ico="settings"></button>
 </div>
 <div id="settingsShade"></div>
@@ -216,6 +240,13 @@
   </div>
   <div class="srow game-only" id="gameRows"><button id="giveUpBtn" class="btn" data-i18n="settings.giveup"></button><button id="menuBtn" class="btn" data-i18n="settings.menu"></button></div>
 </div>
+<div id="historyShade"></div>
+<div id="historyPanel" role="dialog" aria-labelledby="historyTitle">
+  <div class="shead"><div class="title" id="historyTitle" data-i18n="history"></div><button id="historyClose" class="btn" aria-label="">✕</button></div>
+  <div id="historyList"></div>
+</div>
+<img id="cardHover" alt="">
+<div id="cardPeek"><img id="cardPeekImg" alt=""></div>
 <div id="menu" class="screen show">
   <canvas id="menuBg"></canvas>
   <h1 data-i18n="title"></h1>
@@ -301,6 +332,7 @@
 <script src="js/room.js"></script>
 <script src="js/maps.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/history.js"></script>
 <script src="js/tutorial.js"></script>
 <script src="js/campaign.js"></script>
 <script src="js/enemy.js"></script>
