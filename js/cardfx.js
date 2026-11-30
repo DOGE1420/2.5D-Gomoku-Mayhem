@@ -12,9 +12,16 @@ function stepCardFx(dt) {
   }
 }
 // 번쩍이는 불빛 (터지는 순간 주변을 밝힘)
+// 효과용 불빛은 미리 하나 만들어 두고 켰다 껐다만 함 (성능)
+// 장면의 불빛 개수가 바뀌면 three.js 가 모든 재질의 셰이더를 다시 만들어서, 카드 효과가 터질 때마다 화면이 0.3초쯤 멈췄음
+var fxLight = new THREE.PointLight(0xffffff, 0, 26, 2), fxLightTok = 0; scene.add(fxLight);
+function takeFxLight(color, power, dist) {                            // 불빛을 빌림: 이미 쓰는 중이면 새 효과가 가져감
+  fxLight.color.set(color); fxLight.intensity = power; fxLight.distance = dist; return ++fxLightTok;
+}
+function freeFxLight(tok) { if (tok === fxLightTok) fxLight.intensity = 0; }
 function fxFlash(pos, color, power, dur) {
-  var l = new THREE.PointLight(color, power, 26, 2); l.position.copy(pos).setY(pos.y + 1.2); fxGroup.add(l);
-  fxAdd(dur || 0.6, function (u) { l.intensity = power * Math.pow(1 - u, 2); }, function () { fxGroup.remove(l); });
+  var tok = takeFxLight(color, power, 26); fxLight.position.copy(pos).setY(pos.y + 1.2);
+  fxAdd(dur || 0.6, function (u) { if (tok === fxLightTok) fxLight.intensity = power * Math.pow(1 - u, 2); }, function () { freeFxLight(tok); });
 }
 // 판 위로 퍼지는 충격파 고리
 function fxRing(pos, color, maxR, dur, y) {
@@ -44,13 +51,14 @@ function fxSmoke(pos, n, color) {
 function fxMeteor(r, c, onHit) {
   var q = cellAt(r, c), from = new THREE.Vector3(q.x - 7, 16, q.z - 9);
   var rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), new THREE.MeshStandardMaterial({ color: 0x3a2418, emissive: 0xff5a10, emissiveIntensity: 1.4, roughness: 0.8, flatShading: true }));
-  var glow = new THREE.PointLight(0xff7a2a, 2.2, 18, 2); rock.add(glow); rock.position.copy(from); fxGroup.add(rock);
+  var glow = takeFxLight(0xff7a2a, 2.2, 18); rock.position.copy(from); fxLight.position.copy(from); fxGroup.add(rock);
   sfxWhoosh(0.75);
   fxAdd(0.75, function (u) {
     var e = u * u; rock.position.lerpVectors(from, new THREE.Vector3(q.x, 0.3, q.z), e); rock.rotation.x += 0.3; rock.rotation.z += 0.2;
+    if (glow === fxLightTok) fxLight.position.copy(rock.position);
     if (Math.random() < 0.9) burst(rock.position.clone(), Math.random() < 0.5 ? 0xff8a2a : 0xffd070, 2);       // 불꼬리
   }, function () {
-    fxGroup.remove(rock); rock.geometry.dispose(); rock.material.dispose();
+    fxGroup.remove(rock); rock.geometry.dispose(); rock.material.dispose(); freeFxLight(glow);
     if (onHit) onHit();
     burst(new THREE.Vector3(q.x, 0.3, q.z), 0xff7a2a, 34); burst(new THREE.Vector3(q.x, 0.3, q.z), 0x5a3a2a, 18);
     fxFlash(q, 0xff8a3a, 6, 0.8); fxRing(q, 0xffa050, 3.2, 0.7); fxSmoke(q, 8); fxScorch(q, 1.1);

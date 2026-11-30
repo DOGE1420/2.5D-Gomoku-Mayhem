@@ -3,7 +3,7 @@
 
 /* ---------------- 렌더러 · 씬 ---------------- */
 var container = document.getElementById('game');
-var renderer = new THREE.WebGLRenderer({ antialias: true });
+var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });   // 노트북에 그래픽 카드가 둘이면 성능 좋은 쪽을 씀
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.shadowMap.enabled = true;
