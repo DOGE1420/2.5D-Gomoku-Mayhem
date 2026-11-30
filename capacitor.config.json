@@ -1,0 +1,6 @@
+{
+  "appId": "com.doge1420.gomokumayhem",
+  "appName": "증강 오목",
+  "webDir": "www",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}
