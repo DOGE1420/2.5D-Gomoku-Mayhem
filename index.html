@@ -93,55 +93,38 @@
     transform: translate(-50%, -110%); visibility: hidden; transition: transform .38s cubic-bezier(.2,.9,.25,1.05), visibility 0s .38s; }
   #settingsPanel.show { transform: translate(-50%, 0); visibility: visible; transition: transform .38s cubic-bezier(.2,.9,.25,1.05); }
   #settingsPanel .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } #settingsPanel .shead .title { margin: 0; font-size: 20px; flex: 1; }
-  #settingsPanel .esc-hint { font-size: 12px; color: #8a7a56; } body:not(.in-game) #settingsPanel .esc-hint { display: none; }
   #settingsClose { position: static; padding: 4px 11px; font-size: 16px; }
   #settingsPanel .qrow { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; } #settingsPanel .qrow .btn { position: static; flex: 1; padding: 6px 4px; text-align: center; white-space: nowrap; }
   #settingsPanel .qrow .btn[aria-checked=true] { background: #5a3f1c; border-color: #e0b04a; color: #ffe08a; }
   #settingsPanel .vol + div, #settingsPanel .desc + .srow { margin-top: 12px; }
-  /* 게임 중 설정 창 꾸밈: 촛불 켜진 오두막 분위기 — 어두운 나무판, 놋쇠 테두리·못, 위에서 비치는 촛불빛, 바둑돌 모양 손잡이 */
-  body.in-game #settingsPanel { width: min(480px, 100vw); padding: 18px 26px 30px; padding-top: max(18px, env(safe-area-inset-top)); border: 2px solid #7a5a2c; border-top: 0; border-radius: 0 0 14px 14px;
-    background:
-      radial-gradient(circle at 12px calc(100% - 12px), #d9b264 0 2.5px, #5a3f1c 3.5px, transparent 4.5px),
-      radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #d9b264 0 2.5px, #5a3f1c 3.5px, transparent 4.5px),
-      radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255,170,70,.16), rgba(255,140,40,0) 70%),
-      radial-gradient(ellipse 120% 90% at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%),
-      repeating-linear-gradient(92deg, rgba(255,220,160,.025) 0 2px, rgba(0,0,0,0) 2px 7px, rgba(0,0,0,.05) 7px 9px, rgba(0,0,0,0) 9px 16px),
-      linear-gradient(180deg, #2b1b0d, #1a1007 70%, #140c05);
-    box-shadow: inset 0 0 0 1px rgba(214,170,50,.25), inset 0 0 0 6px rgba(0,0,0,.25), inset 0 0 0 7px rgba(214,170,50,.18), 0 18px 50px rgba(0,0,0,.85), 0 0 60px rgba(255,140,40,.08); }
-  body.in-game #settingsPanel::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 70px; height: 14px; transform: translateX(-50%); border: 2px solid #7a5a2c; border-top: 0; border-radius: 0 0 10px 10px;
-    background: linear-gradient(180deg, #1a1007, #120a04); box-shadow: 0 6px 14px rgba(0,0,0,.6); }   /* 아래쪽 손잡이 (판이 위로 말려 올라가는 느낌) */
-  body.in-game #settingsPanel.show::after { animation: setGlow 3.2s ease-in-out infinite; }
-  @keyframes setGlow { 0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,.6), 0 4px 18px rgba(255,150,60,.10); } 45% { box-shadow: 0 6px 14px rgba(0,0,0,.6), 0 4px 22px rgba(255,150,60,.22); } 70% { box-shadow: 0 6px 14px rgba(0,0,0,.6), 0 4px 16px rgba(255,150,60,.08); } }
-  body.in-game #settingsPanel { overflow: visible; }
-  body.in-game #settingsPanel .shead { margin: 4px 0 16px; justify-content: center; position: relative; }
-  body.in-game #settingsPanel .shead .title { flex: 0 1 auto; display: flex; align-items: center; gap: 12px; font-size: 24px; letter-spacing: 6px; color: #f3dfa8; text-shadow: 0 0 14px rgba(255,170,70,.45), 0 2px 4px #000; }
-  body.in-game #settingsPanel .shead .title::before, body.in-game #settingsPanel .shead .title::after { content: '✦'; font-size: 12px; color: #b8901c; letter-spacing: 0; }
-  body.in-game #settingsPanel .esc-hint { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: 11px; color: #7d6a46; border: 1px solid #4a3519; border-radius: 3px; padding: 1px 5px; }
-  body.in-game #settingsClose { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); }
-  body.in-game #settingsPanel .slabel { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; font-size: 14px; letter-spacing: 1px; color: #d6b46a; }
-  body.in-game #settingsPanel .slabel::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(184,144,28,.55), rgba(184,144,28,0)); }
-  body.in-game #settingsPanel .srow { margin-bottom: 0; } body.in-game #settingsPanel .srow:first-of-type { padding-bottom: 2px; }
-  body.in-game #settingsPanel .btn { background: linear-gradient(180deg, #3b2816, #22160a); border: 1px solid #6e5129; color: #ead7a6; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255,220,160,.12), 0 2px 4px rgba(0,0,0,.5); transition: border-color .15s, box-shadow .15s, color .15s; }
-  body.in-game #settingsPanel .btn:hover { border-color: #c99a3c; color: #fff1c8; box-shadow: inset 0 1px 0 rgba(255,220,160,.18), 0 0 12px rgba(255,150,50,.25); }
-  body.in-game #settingsPanel .qrow .btn[aria-checked=true] { background: linear-gradient(180deg, #8a6424, #5a3d14); border-color: #e8c062; color: #fff3cf; text-shadow: 0 1px 2px #000; box-shadow: inset 0 1px 0 rgba(255,235,180,.35), 0 0 14px rgba(255,170,60,.35); }
-  body.in-game #settingsPanel .desc { color: #9c8761; text-align: center; margin: 8px 0 0; }
-  body.in-game #settingsPanel #gameRows { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(184,144,28,.3); flex-direction: row; gap: 10px; }
+  /* 게임 중 설정 창 꾸밈: 촛불 켜진 오두막 분위기를 단순하게 — 어두운 판, 놋쇠 테두리 한 줄, 위에서 비치는 은은한 촛불빛 */
+  body.in-game #settingsPanel { width: min(440px, 100vw); padding: 20px 24px 22px; padding-top: max(20px, env(safe-area-inset-top)); border: 1px solid #8a6a36; border-top: 0; border-radius: 0 0 12px 12px;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,160,60,.10), rgba(255,160,60,0) 70%), linear-gradient(180deg, #231609, #160d05);
+    box-shadow: 0 16px 44px rgba(0,0,0,.8); }
+  body.in-game #settingsPanel .shead { margin: 0 0 6px; }
+  body.in-game #settingsPanel .shead .title { font-size: 20px; letter-spacing: 3px; color: #f1dca4; }
+  body.in-game #settingsClose { padding: 4px 10px; }
+  body.in-game #settingsPanel .slabel { margin: 18px 0 6px; font-size: 13px; letter-spacing: 1px; color: #c9a862; }
+  body.in-game #settingsPanel .srow { margin: 12px 0 0; }
+  body.in-game #settingsPanel .btn { background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; transition: border-color .15s, color .15s; }
+  body.in-game #settingsPanel .btn:hover { border-color: #b8903c; color: #fff1c8; }
+  body.in-game #settingsPanel .qrow .btn[aria-checked=true] { background: #6a4b1c; border-color: #d6aa4a; color: #fff3cf; }
+  body.in-game #settingsPanel .desc { color: #8f7c58; margin: 8px 0 0; }
+  body.in-game #settingsPanel #gameRows { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(138,106,54,.35); flex-direction: row; gap: 10px; }
   body.in-game #settingsPanel #gameRows .btn { flex: 1; width: auto; padding: 10px 8px; }
-  body.in-game #settingsPanel #giveUpBtn.armed { background: linear-gradient(180deg, #6a1e12, #3e0f08); border-color: #d0623c; color: #ffd9c4; box-shadow: 0 0 14px rgba(230,80,40,.35); }
+  body.in-game #settingsPanel #giveUpBtn.armed { background: #4e170c; border-color: #c2583a; color: #ffd9c4; }
   /* 소리 크기 막대: 파인 홈 + 촛불색으로 찬 부분 + 흰 바둑돌 손잡이 */
   body.in-game #settingsPanel input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
-  body.in-game #settingsPanel input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0,0,0,.8), 0 1px 0 rgba(255,220,160,.08);
-    background: linear-gradient(90deg, #b8742c, #f1c070 var(--p, 50%), #120b05 var(--p, 50%)); }
+  body.in-game #settingsPanel input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0,0,0,.8);
+    background: linear-gradient(90deg, #c98a3a var(--p, 50%), #0f0904 var(--p, 50%)); }
   body.in-game #settingsPanel input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #120b05; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
-  body.in-game #settingsPanel input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #b8742c, #f1c070); }
+  body.in-game #settingsPanel input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #c98a3a; }
   body.in-game #settingsPanel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: 0;
-    background: radial-gradient(circle at 35% 30%, #ffffff, #e9e2d0 45%, #a99f88 100%); box-shadow: 0 2px 4px rgba(0,0,0,.7), 0 0 10px rgba(255,170,70,.25); }
+    background: radial-gradient(circle at 35% 30%, #ffffff, #e9e2d0 45%, #a99f88 100%); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
   body.in-game #settingsPanel input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #ffffff, #e9e2d0 45%, #a99f88 100%); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
   body.in-game #settingsPanel #volValue, body.in-game #settingsPanel #sfxValue { color: #d6b46a; font-variant-numeric: tabular-nums; width: 44px; }
-  body.in-game #settingsShade { background: radial-gradient(ellipse 80% 70% at 50% 20%, rgba(10,5,2,.45), rgba(0,0,0,.72)); }
-  @media (prefers-reduced-motion: reduce) { body.in-game #settingsPanel.show::after { animation: none; } }
+  body.in-game #settingsShade { background: rgba(0,0,0,.6); }
   body.in-game #settingsPanel .btn:focus-visible { outline: 2px solid #e8c062; outline-offset: 2px; }
-  @media (pointer: coarse) { #settingsPanel .esc-hint { display: none; } }   /* 폰에는 ESC 키가 없음 */
   /* 메인 화면(게임 밖)에서는 예전처럼 톱니 버튼 아래에 작은 창으로 바로 열림 (내려오는 효과 · 어두운 막 없음) */
   body:not(.in-game) #settingsShade { display: none; }
   body:not(.in-game) #settingsPanel { top: 56px; left: auto; right: 12px; width: 290px; padding: 14px 16px; border: 1px solid #b8901c; border-radius: 8px; box-shadow: 0 10px 30px #000; background: rgba(24,15,6,.97);
@@ -208,7 +191,7 @@
 </div>
 <div id="settingsShade"></div>
 <div id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="shead"><div class="title" id="settingsTitle" data-i18n="settings"></div><span class="esc-hint" data-i18n="settings.escHint"></span><button id="settingsClose" class="btn" aria-label="">✕</button></div>
+  <div class="shead"><div class="title" id="settingsTitle" data-i18n="settings"></div><button id="settingsClose" class="btn" aria-label="">✕</button></div>
   <div class="srow"><span data-i18n="settings.lang"></span><button id="langBtn" class="btn">English</button></div>
   <div class="slabel" data-i18n="settings.bgm"></div>
   <div class="vol"><button class="btn" id="bgmMute" aria-label=""></button><input type="range" id="bgmVolume" min="0" max="100" step="5" value="40"><span id="volValue">40%</span></div>
@@ -222,7 +205,6 @@
     <button class="btn" role="radio" data-q="2" data-i18n="settings.q.2"></button>
     <button class="btn" role="radio" data-q="3" data-i18n="settings.q.3"></button>
   </div>
-  <div class="desc" id="qualityNow"></div>
   <div class="srow game-only" id="gameRows"><button id="giveUpBtn" class="btn" data-i18n="settings.giveup"></button><button id="menuBtn" class="btn" data-i18n="settings.menu"></button></div>
 </div>
 <div id="menu" class="screen show">

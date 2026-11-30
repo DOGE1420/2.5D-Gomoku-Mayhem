@@ -52,7 +52,6 @@ function openSettings() {
   $('settingsPanel').classList.add('show'); $('settingsShade').classList.add('show');
   if (typeof look !== 'undefined') look.down = null;                       // 화면을 끌던 중이면 멈춤
   if (typeof hoverCard !== 'undefined') { hoverCard = -1; hoverInfo = -1; hoverCell = null; hoverTable = false; }
-  setTimeout(function () { if (settingsOpen()) $('settingsClose').focus({ preventScroll: true }); }, 50);
 }
 function closeSettings() {
   if (!settingsOpen()) return;
@@ -99,7 +98,6 @@ renderSfxUi();
 function renderQualityUi() {
   if (typeof PERF === 'undefined') return;
   $('qualityOptions').querySelectorAll('button[data-q]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.q === PERF.choice)); });
-  $('qualityNow').textContent = PERF.choice < 0 ? t('settings.q.now', { q: t('settings.q.' + PERF.level) }) : '';
 }
 $('qualityOptions').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-q]'); if (!b || typeof PERF === 'undefined') return;
