@@ -67,12 +67,12 @@ function sfxTotem() {
   var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
   bp.frequency.setValueAtTime(180, now); bp.frequency.exponentialRampToValueAtTime(1100, now + 0.4); bp.frequency.exponentialRampToValueAtTime(260, now + dur);
   var g = a.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.55, now + 0.38); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(now); src.stop(now + dur);
+  src.connect(bp); bp.connect(g); g.connect(sfxBus); src.start(now); src.stop(now + dur);
   setTimeout(function () { tone(95, 38, 0.9, 'sine', 0.55); noise(0.35, 0.35, 500); }, 380);          // 뒤집히는 순간 쿵
   [[110, 0.07], [116.5, 0.06], [164.8, 0.05], [174.6, 0.04]].forEach(function (q) {                     // 반음씩 어긋난 낮은 음 (불길함)
     var o = a.createOscillator(), og = a.createGain(), at = now + 0.38; o.type = 'sawtooth'; o.frequency.value = q[0];
     var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
     og.gain.setValueAtTime(0.0001, at); og.gain.exponentialRampToValueAtTime(q[1], at + 0.15); og.gain.exponentialRampToValueAtTime(0.0001, at + 1.8);
-    o.connect(lp); lp.connect(og); og.connect(a.destination); o.start(at); o.stop(at + 1.9);
+    o.connect(lp); lp.connect(og); og.connect(sfxBus); o.start(at); o.stop(at + 1.9);
   });
 }
