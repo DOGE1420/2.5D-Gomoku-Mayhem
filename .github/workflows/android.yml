@@ -36,6 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package.json') }}
 
       - name: Web files
         run: |
@@ -52,9 +58,14 @@ jobs:
       - name: Build APK
         run: |
           mkdir -p ~/.android && cp android-ci/debug.keystore ~/.android/debug.keystore
+          # Maven Central 이 429 를 주는 경우가 있어 구글 미러를 먼저 쓰고, 실패하면 다시 시도
+          MIRROR="maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          for f in $(grep -rl --include=build.gradle "mavenCentral()" android node_modules/@capacitor/android); do
+            sed -i "s#mavenCentral()#$MIRROR; mavenCentral()#" "$f"
+          done
           cd android
           sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g/' gradle.properties
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $i = 3 ] && exit 1; sleep 30; done
           cp app/build/outputs/apk/debug/app-debug.apk ../gomoku-mayhem.apk
           ls -la ../gomoku-mayhem.apk
 
