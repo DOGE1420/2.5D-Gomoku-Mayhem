@@ -28,8 +28,9 @@ var enemy = { eyeMats: [], bones: {}, gest: null, focusUntil: 0, root: null, mix
     holder.add(root); holder.scale.setScalar(19 / h);                // 키 19. 책상 뒤에 서서 가슴부터 위가 책상 위로 보이게 (아래는 책상에 가려짐)
     holder.position.set(0, ENEMY_Y, -20.5);
     holder.visible = false; scene.add(holder);
-    var light = new THREE.PointLight(ENEMY_EYES[0], 0.8, 14, 2);       // 눈빛이 얼굴 앞과 판을 살짝 비춤
-    light.position.set(0, box.min.y + h * 0.78, h * 0.4); holder.add(light);
+    var light = new THREE.PointLight(ENEMY_EYES[0], 0, 14, 2);         // 눈빛이 얼굴 앞과 판을 살짝 비춤
+    // 불빛은 로봇에 붙이지 않고 장면에 늘 둠: 로봇을 숨길 때 불빛까지 사라지면 불빛 개수가 바뀌어 화면이 잠깐 멈춤 (stepEnemy 에서 따라다니게 함)
+    enemy.eyeLocal = new THREE.Vector3(0, box.min.y + h * 0.78, h * 0.4); scene.add(light);
     enemy.root = holder; enemy.eyeMat = eye; enemy.eyeLight = light;
     ['UpperArmR', 'UpperArmL', 'LowerArmR', 'LowerArmL'].forEach(function (n) { var b = root.getObjectByName(n); if (b) enemy.bones[n] = { b: b, q: b.quaternion.clone() }; });
     enemy.mixer = new THREE.AnimationMixer(root);
@@ -74,12 +75,14 @@ function stepEnemy(dt) {
   if (!enemy.mixer) return;
   var on = enemy.want && curScreen === 'game' && gameMode === 'campaign';
   enemy.root.visible = on;
+  enemy.eyeLight.intensity = on ? 0.8 : 0;
   if (on) {
     Object.keys(enemy.bones).forEach(function (k) { var o = enemy.bones[k]; o.b.quaternion.copy(o.q); });   // 지난 프레임에 더한 팔 동작을 되돌린 뒤 애니메이션을 진행
     enemy.mixer.update(dt);
     Object.keys(enemy.bones).forEach(function (k) { var o = enemy.bones[k]; o.q.copy(o.b.quaternion); });
     enemyArms(dt);
     if (enemy.fall >= 0 && enemy.fall < 1) { enemy.fall = Math.min(1, enemy.fall + dt / 0.9); var fe = 1 - Math.pow(1 - enemy.fall, 2); enemy.root.position.y = ENEMY_Y + (ENEMY_FALL_Y - ENEMY_Y) * fe; }
+    enemy.root.updateMatrixWorld(); enemy.root.localToWorld(enemy.eyeLight.position.copy(enemy.eyeLocal));
     var ei = 0.38 + Math.sin(time * 2.1) * 0.1; enemy.eyeMats.forEach(function (em) { em.emissiveIntensity = ei; });                                   // 눈빛이 천천히 맥박치듯
   }
 }

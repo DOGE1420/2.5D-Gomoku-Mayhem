@@ -44,7 +44,7 @@ function frame() {
   // 촛불 일렁임
   candles.forEach(function (c) {
     var fl = 1 + Math.sin(time * 13 + c.phase) * 0.06 + Math.sin(time * 31 + 1.7 + c.phase) * 0.05 + (Math.random() - 0.5) * 0.05;
-    c.light.intensity = candleBase * c.k * fl; c.flame.scale.set(1, 1.8 * fl, 1);
+    c.light.intensity = c.off ? 0 : candleBase * c.k * fl; c.flame.scale.set(1, 1.8 * fl, 1);
     c.light.position.x = c.x + Math.sin(time * 5 + c.phase) * 0.06;
   });
   stars.material.opacity = starBase + Math.sin(time * 1.3) * 0.08; stepPrecip(dt);
@@ -108,6 +108,7 @@ function frame() {
       updateAlkMeshes();
     }
   }
+  perfTick();                                                              // 화질 자동 조절 · 그림자 갱신 (js/perf.js)
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

@@ -58,7 +58,8 @@ function applyMap(m) {
     if (room) applyRoomMood();                 // 방 안 분위기 (어둡게, 촛불·난롯불 위주) — js/room.js 의 ROOM_MOOD
     spot.color.set(L.spotColor || '#ff9a40'); spot.intensity = L.spot != null ? L.spot : 1.5; spot.angle = L.spotAngle || 0.62;
     var candleOn = C.visible !== false;
-    candles.forEach(function (c) { c.body.visible = c.flame.visible = c.light.visible = candleOn; c.light.color.set(C.color || '#ffa550'); });
+    // 촛불 불빛은 숨기지 않고 세기만 0 으로 (불빛 개수가 바뀌면 모든 재질의 셰이더를 다시 만들어 화면이 멈춤). 꺼진 동안은 그림자도 새로 그리지 않음
+    candles.forEach(function (c) { c.body.visible = c.flame.visible = candleOn; c.off = !candleOn; c.light.shadow.autoUpdate = candleOn; c.light.color.set(C.color || '#ffa550'); });
     candleBase = C.intensity != null ? C.intensity : 1.2;
     stars.visible = m.stars !== false && !di && !room;
     stars.material.size = m.stars === 'bright' ? 2.6 : 1.8; starBase = m.stars === 'bright' ? 0.95 : 0.55;
