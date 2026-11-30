@@ -54,7 +54,7 @@ $('modeCamp').addEventListener('click', function () {
   setMenuNote(null);
   var i = 0;                                                     // 캠페인은 늘 1단계(견습생)부터
   camp = { i: i, phase: 1, result: null };
-  if (i === 0 && !tutDone()) askSkipTut(); else campEnter();       // 견습생과 처음이면 튜토리얼 건너뛸지 묻기
+  askSkipTut();                                                    // 캠페인을 시작할 때마다 튜토리얼 건너뛸지 묻기
 });
 
 /* ---------------- 튜토리얼 건너뛰기: 예 → 바로 캠페인, 아니요 → 튜토리얼 ---------------- */
@@ -62,7 +62,7 @@ function skipTutOpen() { return $('skipTut').classList.contains('show'); }
 function askSkipTut() { $('skipTut').classList.add('show'); $('skipTutNo').focus(); }
 function answerSkipTut(skip) {
   $('skipTut').classList.remove('show');
-  if (skip) { tutMarkDone(); campEnter(); } else startTutorial();
+  if (skip) campEnter(); else startTutorial();
 }
 $('skipTutYes').addEventListener('click', function (e) { e.stopPropagation(); answerSkipTut(true); });
 $('skipTutNo').addEventListener('click', function (e) { e.stopPropagation(); answerSkipTut(false); });
