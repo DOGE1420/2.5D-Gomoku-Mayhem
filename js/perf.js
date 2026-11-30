@@ -6,7 +6,7 @@
  *   2: 해상도 최대 1.25배 · 그림자는 두 장면에 한 번 새로 그림
  *   3: 해상도 1배 · 그림자 지도 크기 절반
  * 낮췄는데도 빨라지지 않으면(예: 브라우저가 초당 30장으로 묶어 둔 경우) 원래 단계로 되돌리고 더는 바꾸지 않음.
- * 주소 끝에 ?quality=0~3 을 붙이면 그 단계로 고정 (시험용).
+ * 주소 끝에 ?quality=0~3 을 붙이면 그 단계로 고정 (시험용). 설정 창에서 고른 단계도 고정 (PERF.choose, 자동으로 되돌릴 수 있음).
  * scene.js 다음, room.js 앞에서 불러옴. 매 장면 perfTick() 을 main.js 의 frame() 에서 부름. */
 'use strict';
 
@@ -42,12 +42,15 @@ var PERF = (function () {
   }
   var KEY = 'gomoku.perf.' + gpu, saved = -1;
   try { var sv = localStorage.getItem(KEY); if (sv != null) saved = +sv; } catch (e) {}
-  var detected = detect();
+  var detected = detect(), CHOICE_KEY = 'gomoku.quality', choice = -1;   // choice: 설정 창에서 직접 고른 단계 (-1 = 자동)
+  try { var cv = localStorage.getItem(CHOICE_KEY); if (cv != null && +cv >= 0 && +cv < LEVELS.length) choice = +cv; } catch (e) {}
+  if (forced < 0 && choice >= 0) forced = choice;
   var P = {
-    mobile: mobile, gpu: gpu, detected: detected,
+    mobile: mobile, gpu: gpu, detected: detected, choice: choice,
     level: forced >= 0 ? forced : Math.max(detected, saved),          // 지난번에 이 기기에서 더 낮췄다면 거기서 시작
     locked: forced >= 0,
-    frame: 0
+    frame: 0,
+    count: LEVELS.length
   };
   function remember() { if (forced < 0) try { localStorage.setItem(KEY, String(P.level)); } catch (e) {} }
   var samples = [], last = 0, prev = null, WINDOW = 90, SLOW = 25;   // 90장면마다 가운데값으로 판단, 25ms(초당 40장)보다 느리면 낮춤
@@ -67,6 +70,12 @@ var PERF = (function () {
     });
     if (window.console) console.info('[perf] quality level ' + P.level + ' (detected ' + detected + ', gpu: ' + gpu + ')');
   }
+  P.choose = function (lv) {                                  // 설정 창: lv = 0~3 이면 그 단계로 고정, -1 이면 자동으로
+    P.choice = lv; samples.length = 0; prev = null;
+    try { if (lv >= 0) localStorage.setItem(CHOICE_KEY, String(lv)); else localStorage.removeItem(CHOICE_KEY); } catch (e) {}
+    if (lv >= 0) { forced = lv; P.locked = true; P.set(lv); }
+    else { forced = -1; P.locked = false; P.set(detected); }
+  };
   P.set = function (lv) { P.level = Math.max(0, Math.min(LEVELS.length - 1, lv)); apply(); };
   P.tick = function () {
     P.frame++;

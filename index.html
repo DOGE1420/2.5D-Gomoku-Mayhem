@@ -85,11 +85,57 @@
   #topControls .btn { position: static; }
   .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: url(#rough); overflow: visible; }
   .reel .ic { width: 1em; height: 1em; vertical-align: middle; }
-  #settingsPanel { position: absolute; top: 44px; right: 0; width: 290px; padding: 14px 16px; text-align: left; background: rgba(24,15,6,.97); color: #f1e2b8; border: 1px solid #b8901c; border-radius: 8px; box-shadow: 0 10px 30px #000; display: none; }
-  #settingsPanel.show { display: block; } #settingsPanel .title { font-size: 16px; margin-bottom: 10px; }
+  /* 설정: 화면 위에서 내려오는 판 (ESC 또는 오른쪽 위 톱니 버튼) */
+  #settingsShade { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  #settingsShade.show { opacity: 1; visibility: visible; transition: opacity .3s; }
+  #settingsPanel { position: fixed; top: 0; left: 50%; z-index: 61; width: min(440px, 100vw); box-sizing: border-box; max-height: 100vh; overflow-y: auto; padding: 16px 20px 20px; padding-top: max(16px, env(safe-area-inset-top)); text-align: left;
+    background: linear-gradient(180deg, rgba(30,19,8,.98), rgba(20,12,5,.98)); color: #f1e2b8; border: 1px solid #b8901c; border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 12px 40px #000;
+    transform: translate(-50%, -110%); visibility: hidden; transition: transform .38s cubic-bezier(.2,.9,.25,1.05), visibility 0s .38s; }
+  #settingsPanel.show { transform: translate(-50%, 0); visibility: visible; transition: transform .38s cubic-bezier(.2,.9,.25,1.05); }
+  #settingsPanel .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } #settingsPanel .shead .title { margin: 0; font-size: 20px; flex: 1; }
+  #settingsClose { position: static; padding: 4px 11px; font-size: 16px; }
+  #settingsPanel .qrow { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; } #settingsPanel .qrow .btn { position: static; flex: 1; padding: 6px 4px; text-align: center; white-space: nowrap; }
+  #settingsPanel .qrow .btn[aria-checked=true] { background: #5a3f1c; border-color: #e0b04a; color: #ffe08a; }
+  #settingsPanel .vol + div, #settingsPanel .desc + .srow { margin-top: 12px; }
+  /* 게임 중 설정 창 꾸밈: 촛불 켜진 오두막 분위기를 단순하게 — 어두운 판, 놋쇠 테두리 한 줄, 위에서 비치는 은은한 촛불빛 */
+  body.in-game #settingsPanel { width: min(440px, 100vw); padding: 20px 24px 22px; padding-top: max(20px, env(safe-area-inset-top)); border: 1px solid #8a6a36; border-top: 0; border-radius: 0 0 12px 12px;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,160,60,.10), rgba(255,160,60,0) 70%), linear-gradient(180deg, #231609, #160d05);
+    box-shadow: 0 16px 44px rgba(0,0,0,.8); }
+  body.in-game #settingsPanel .shead { margin: 0 0 6px; }
+  body.in-game #settingsPanel .shead .title { font-size: 20px; letter-spacing: 3px; color: #f1dca4; }
+  body.in-game #settingsClose { padding: 4px 10px; }
+  body.in-game #settingsPanel .slabel { margin: 18px 0 6px; font-size: 13px; letter-spacing: 1px; color: #c9a862; }
+  body.in-game #settingsPanel .srow { margin: 12px 0 0; }
+  body.in-game #settingsPanel .btn { background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; transition: border-color .15s, color .15s; }
+  body.in-game #settingsPanel .btn:hover { border-color: #b8903c; color: #fff1c8; }
+  body.in-game #settingsPanel .qrow .btn[aria-checked=true] { background: #6a4b1c; border-color: #d6aa4a; color: #fff3cf; }
+  body.in-game #settingsPanel .desc { color: #8f7c58; margin: 8px 0 0; }
+  body.in-game #settingsPanel #gameRows { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(138,106,54,.35); flex-direction: row; gap: 10px; }
+  body.in-game #settingsPanel #gameRows .btn { flex: 1; width: auto; padding: 10px 8px; }
+  body.in-game #settingsPanel #giveUpBtn.armed { background: #4e170c; border-color: #c2583a; color: #ffd9c4; }
+  /* 소리 크기 막대: 파인 홈 + 촛불색으로 찬 부분 + 흰 바둑돌 손잡이 */
+  body.in-game #settingsPanel input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+  body.in-game #settingsPanel input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0,0,0,.8);
+    background: linear-gradient(90deg, #c98a3a var(--p, 50%), #0f0904 var(--p, 50%)); }
+  body.in-game #settingsPanel input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #120b05; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
+  body.in-game #settingsPanel input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #c98a3a; }
+  body.in-game #settingsPanel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: 0;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #e9e2d0 45%, #a99f88 100%); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
+  body.in-game #settingsPanel input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #ffffff, #e9e2d0 45%, #a99f88 100%); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
+  body.in-game #settingsPanel #volValue, body.in-game #settingsPanel #sfxValue { color: #d6b46a; font-variant-numeric: tabular-nums; width: 44px; }
+  body.in-game #settingsShade { background: rgba(0,0,0,.6); }
+  body.in-game #settingsPanel .btn:focus-visible { outline: 2px solid #e8c062; outline-offset: 2px; }
+  /* 메인 화면(게임 밖)에서는 예전처럼 톱니 버튼 아래에 작은 창으로 바로 열림 (내려오는 효과 · 어두운 막 없음) */
+  body:not(.in-game) #settingsShade { display: none; }
+  body:not(.in-game) #settingsPanel { top: 56px; left: auto; right: 12px; width: 290px; padding: 14px 16px; border: 1px solid #b8901c; border-radius: 8px; box-shadow: 0 10px 30px #000; background: rgba(24,15,6,.97);
+    max-height: calc(100vh - 70px); transform: none; transition: none; display: none; visibility: visible; }
+  body:not(.in-game) #settingsPanel.show { display: block; }
+  body:not(.in-game) #settingsPanel .shead { margin-bottom: 10px; } body:not(.in-game) #settingsPanel .shead .title { font-size: 16px; } body:not(.in-game) #settingsClose { display: none; }
+  @media (max-width: 700px) { body:not(.in-game) #settingsPanel { top: calc(max(10px, env(safe-area-inset-top)) + 44px); right: max(10px, env(safe-area-inset-right)); width: min(290px, calc(100vw - 20px)); } }
+  @media (prefers-reduced-motion: reduce) { #settingsPanel, #settingsPanel.show, #settingsShade, #settingsShade.show { transition: none; } } #settingsPanel .title { font-size: 16px; margin-bottom: 10px; }
   #settingsPanel label.row { display: flex; gap: 8px; align-items: center; cursor: pointer; } #settingsPanel .desc { margin: 6px 0 12px; font-size: 12px; color: #b9a67a; line-height: 1.45; }
   #settingsPanel .vol { display: flex; gap: 8px; align-items: center; margin-top: 6px; } #settingsPanel input[type=range] { flex: 1; accent-color: #d6aa32; }
-  #settingsPanel .vol button { position: static; padding: 4px 9px; } #volValue { width: 40px; text-align: right; font-size: 13px; }
+  #settingsPanel .vol button { position: static; padding: 4px 9px; } #volValue, #sfxValue { width: 40px; text-align: right; font-size: 13px; }
   #lobbyBody { display: flex; flex-direction: column; gap: 12px; align-items: center; width: min(400px, 88vw); }
   .first-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; } .first-pick .lbl { color: #c9b88f; margin-right: 4px; }
   .first-pick button { position: static; padding: 6px 12px; } .first-pick button[aria-checked=true] { background: #5a3f1c; border-color: #e0b04a; }
@@ -109,7 +155,7 @@
   @media (pointer: coarse) {
     .btn { padding: 10px 14px; font-size: 15px; min-height: 40px; }
     #topControls .btn { min-width: 44px; }
-    #settingsPanel .srow .btn, #settingsPanel .vol button { padding: 9px 14px; min-height: 40px; }
+    #settingsPanel .srow .btn, #settingsPanel .vol button, #settingsPanel .qrow .btn, #settingsClose { padding: 9px 14px; min-height: 40px; }
     #settingsPanel input[type=range] { height: 32px; }
     .mode-btn { padding: 12px 28px; } .mode-btn .mode-name { font-size: 30px; }
     .box .btn, #draftCap .btn { padding: 12px 18px; }
@@ -118,7 +164,7 @@
     #topControls { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
     #trait { left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 48px); font-size: 12px; padding: 6px 9px; }
     #hud { top: max(12px, env(safe-area-inset-top)); padding: 0 64px 0 12px; } #turn { font-size: 16px; }
-    #settingsPanel { width: min(290px, calc(100vw - 20px)); }
+
     #toast { top: calc(max(10px, env(safe-area-inset-top)) + 96px); max-width: 90vw; font-size: 13px; padding: 8px 12px; }
     #legendHint { max-width: 92vw; font-size: 13px; bottom: max(14px, env(safe-area-inset-bottom)); }
     #draftCap { bottom: max(18px, env(safe-area-inset-bottom)); }
@@ -142,13 +188,24 @@
 <div id="loading"><div class="lt" data-i18n="title">증강 오목</div><div class="lbar"><div id="loadBar"></div></div><div class="ls" data-i18n="loading">방을 불러오는 중…</div><div id="loadText"></div></div>
 <div id="topControls">
   <button id="settingsBtn" class="btn" aria-label="설정" data-ico="settings"></button>
-  <div id="settingsPanel">
-    <div class="title" data-i18n="settings"></div>
-    <div class="srow"><span data-i18n="settings.lang"></span><button id="langBtn" class="btn">English</button></div>
-    <div class="srow game-only" id="gameRows"><button id="giveUpBtn" class="btn" data-i18n="settings.giveup"></button><button id="menuBtn" class="btn" data-i18n="settings.menu"></button></div>
-    <div data-i18n="settings.bgm"></div>
-    <div class="vol"><button class="btn" id="bgmMute" aria-label=""></button><input type="range" id="bgmVolume" min="0" max="100" step="5" value="40"><span id="volValue">40%</span></div>
+</div>
+<div id="settingsShade"></div>
+<div id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="shead"><div class="title" id="settingsTitle" data-i18n="settings"></div><button id="settingsClose" class="btn" aria-label="">✕</button></div>
+  <div class="srow"><span data-i18n="settings.lang"></span><button id="langBtn" class="btn">English</button></div>
+  <div class="slabel" data-i18n="settings.bgm"></div>
+  <div class="vol"><button class="btn" id="bgmMute" aria-label=""></button><input type="range" id="bgmVolume" min="0" max="100" step="5" value="40"><span id="volValue">40%</span></div>
+  <div class="slabel" data-i18n="settings.sfx"></div>
+  <div class="vol"><button class="btn" id="sfxMute" aria-label=""></button><input type="range" id="sfxVolume" min="0" max="100" step="5" value="100"><span id="sfxValue">100%</span></div>
+  <div class="slabel" data-i18n="settings.quality"></div>
+  <div class="qrow" id="qualityOptions" role="radiogroup">
+    <button class="btn" role="radio" data-q="-1" data-i18n="settings.q.auto"></button>
+    <button class="btn" role="radio" data-q="0" data-i18n="settings.q.0"></button>
+    <button class="btn" role="radio" data-q="1" data-i18n="settings.q.1"></button>
+    <button class="btn" role="radio" data-q="2" data-i18n="settings.q.2"></button>
+    <button class="btn" role="radio" data-q="3" data-i18n="settings.q.3"></button>
   </div>
+  <div class="srow game-only" id="gameRows"><button id="giveUpBtn" class="btn" data-i18n="settings.giveup"></button><button id="menuBtn" class="btn" data-i18n="settings.menu"></button></div>
 </div>
 <div id="menu" class="screen show">
   <canvas id="menuBg"></canvas>

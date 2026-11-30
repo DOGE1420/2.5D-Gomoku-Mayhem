@@ -178,6 +178,7 @@ dom.addEventListener('click', function (e) {
   // 터치는 '호버'가 없으므로 탭이 끝나면 호버 효과를 지움
   if (e.pointerType === 'touch') { hoverCard = -1; hoverInfo = -1; hoverCell = null; hoverTable = false; handUp = false; }
 });
+function escBusy() { return infoRevealing() || inspectInfo >= 0 || inspectLegend || inspectIdx >= 0 || !!G.pending; }   // ESC 로 먼저 닫을 것이 있나 (없으면 ESC 는 설정 창을 엶, menu.js)
 window.addEventListener('keydown', function (e) {
   if (curScreen !== 'game') return;
   if (e.key === 'Escape') { if (infoRevealing() || inspectInfo >= 0) { infoReveal.t = 0; inspectInfo = -1; } else if (inspectLegend) { inspectLegend = false; hideLegendHint(); } else if (inspectIdx >= 0) inspectIdx = -1; else if (G.pending) cancelMode(); }

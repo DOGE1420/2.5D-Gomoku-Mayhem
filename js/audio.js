@@ -2,11 +2,12 @@
 'use strict';
 
 /* ---------------- 소리 (WebAudio, 외부 파일 없음) ---------------- */
-var actx = null;
+var actx = null, sfxBus = null, sfxLevel = 1;   // sfxLevel: 효과음 크기 0~1 (설정에서 바꿈)
 function ac() {
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); sfxBus = actx.createGain(); sfxBus.gain.value = sfxLevel; sfxBus.connect(actx.destination); } catch (e) { actx = null; } }
   return actx;
 }
+function setSfxLevel(v) { sfxLevel = v; if (sfxBus) sfxBus.gain.value = v; }
 function tone(f0, f1, dur, type, vol) {
   var a = ac(); if (!a) return;
   var o = a.createOscillator(), g = a.createGain();
@@ -14,7 +15,7 @@ function tone(f0, f1, dur, type, vol) {
   o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a.currentTime + dur);
   g.gain.setValueAtTime(vol || 0.2, a.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
-  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+  o.connect(g); g.connect(sfxBus); o.start(); o.stop(a.currentTime + dur);
 }
 function noise(dur, vol, cutoff) {
   var a = ac(); if (!a) return;
@@ -23,9 +24,10 @@ function noise(dur, vol, cutoff) {
   var s = a.createBufferSource(); s.buffer = buf;
   var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff || 1200;
   var g = a.createGain(); g.gain.value = vol || 0.3;
-  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  s.connect(f); f.connect(g); g.connect(sfxBus); s.start();
 }
 function sfx(k) {
+  if (sfxLevel <= 0) return;
   if (k === 'place') { tone(190, 70, 0.14, 'sine', 0.35); noise(0.05, 0.12, 2500); }
   else if (k === 'card') { noise(0.09, 0.15, 3500); tone(420, 300, 0.08, 'triangle', 0.08); }
   else if (k === 'boom') { noise(0.5, 0.45, 700); tone(110, 35, 0.45, 'sine', 0.4); }

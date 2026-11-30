@@ -143,5 +143,5 @@ function sfxWhoosh(dur) {
   for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (i / len);
   var s = a.createBufferSource(); s.buffer = buf;
   var f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(400, a.currentTime); f.frequency.exponentialRampToValueAtTime(2200, a.currentTime + dur);
-  var g = a.createGain(); g.gain.value = 0.35; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  var g = a.createGain(); g.gain.value = 0.35; s.connect(f); f.connect(g); g.connect(sfxBus); s.start();
 }
