@@ -54,8 +54,24 @@ $('modeCamp').addEventListener('click', function () {
   setMenuNote(null);
   var i = 0;                                                     // 캠페인은 늘 1단계(견습생)부터
   camp = { i: i, phase: 1, result: null };
-  if (i === 0 && !tutDone()) startTutorial(); else campEnter();     // 견습생과 처음이면 튜토리얼부터
+  if (i === 0 && !tutDone()) askSkipTut(); else campEnter();       // 견습생과 처음이면 튜토리얼 건너뛸지 묻기
 });
+
+/* ---------------- 튜토리얼 건너뛰기: 예 → 바로 캠페인, 아니요 → 튜토리얼 ---------------- */
+function skipTutOpen() { return $('skipTut').classList.contains('show'); }
+function askSkipTut() { $('skipTut').classList.add('show'); $('skipTutNo').focus(); }
+function answerSkipTut(skip) {
+  $('skipTut').classList.remove('show');
+  if (skip) { tutMarkDone(); campEnter(); } else startTutorial();
+}
+$('skipTutYes').addEventListener('click', function (e) { e.stopPropagation(); answerSkipTut(true); });
+$('skipTutNo').addEventListener('click', function (e) { e.stopPropagation(); answerSkipTut(false); });
+$('skipTut').addEventListener('click', function (e) { e.stopPropagation(); });
+window.addEventListener('keydown', function (e) {                    // 창이 열려 있으면 ESC 는 닫기(메뉴로), 다른 단축키는 막음
+  if (!skipTutOpen()) return;
+  if (e.key === 'Escape') { e.preventDefault(); $('skipTut').classList.remove('show'); camp = null; }
+  if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();
+}, true);
 
 /* ---------------- 대화창: 화면 아래 글 상자 (누르면 다음 줄) ---------------- */
 var dlg = { open: false, lines: [], idx: 0, shown: 0, full: '', done: null, acc: 0 };

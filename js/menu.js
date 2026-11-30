@@ -69,6 +69,7 @@ document.addEventListener('click', function () { if (curScreen !== 'game') close
 });
 window.addEventListener('keydown', function (e) {                         // ESC: 설정 창 열기 / 닫기
   if (e.key !== 'Escape' || e.repeat) return;
+  if (typeof skipTutOpen === 'function' && skipTutOpen()) return;          // 튜토리얼 건너뛰기 창이 먼저 (campaign.js)
   if (settingsOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeSettings(); return; }
   if (typeof roomLoad !== 'undefined' && !roomLoad.done) return;            // 로딩 화면 중에는 열지 않음
   if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') return;   // 방 코드 입력 중
