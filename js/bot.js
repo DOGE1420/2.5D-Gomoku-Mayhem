@@ -205,6 +205,20 @@ function botPendingTarget() {
     if (pl) { if (!pl.length) { cancelMode(); botPlan = null; return; } pick = pl.shift(); cands = [pick]; }
   }
   if (pick) { /* 정해 둔 대상 */ }
+  else if (t.type === 'sacrifice' && t.stage === 'line') {               // 거신병: 상대 돌이 가장 많은 줄 (첫 칸 → 같은 줄의 다음 칸)
+    var best = null, bestN = 0, starts = t.anchor ? [t.anchor] : [];
+    if (!t.anchor) for (var sr = 0; sr < Rules.SIZE; sr++) for (var sc = 0; sc < Rules.SIZE; sc++) starts.push({ r: sr, c: sc });
+    starts.forEach(function (a) {
+      B_DIRS.forEach(function (d) {
+        var b = { r: a.r + d[0], c: a.c + d[1] }; if (!Rules.inb(b.r, b.c)) b = { r: a.r - d[0], c: a.c - d[1] };
+        if (!Rules.inb(b.r, b.c)) return;
+        var n = Rules.obeliskHits(G, me, Rules.obeliskLine(a, b)).length;
+        if (n > bestN || (n === bestN && n > 0 && Math.random() < 0.3)) { best = [a, b]; bestN = n; }
+      });
+    });
+    if (!best) { cancelMode(); return; }
+    pick = t.anchor ? best[1] : best[0];
+  }
   else if (t.type === 'sacrifice' || t.type === 'wager') {                // 덜 중요한 돌(주변에 내 돌이 적은 돌, 가장 긴 줄은 마지막)부터
     var run = bLongestRun(me).cells, chosen = (t.picks || []).map(function (q) { return q.r + ',' + q.c; });
     var score = function (q) {

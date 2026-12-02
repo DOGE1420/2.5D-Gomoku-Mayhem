@@ -39,7 +39,7 @@
   CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c; });
   // 전설 카드 11장: 게임 시작 때 3장 중 1장을 고르는 카드 (상대에게는 쓰기 전까지 비공개). react = 상대 카드에 대응
   var LEGENDS = [
-    { id: 'obelisk',   name: '오목의 거신병',  cat: '전설', desc: '자신의 돌 3개를 바쳐\n줄 하나를 통째로\n파괴할 수 있다', cond: '내 돌 3개 이상' },
+    { id: 'obelisk',   name: '오목의 거신병',  cat: '전설', desc: '내 돌 3개를 바치고\n줄 하나를 골라\n그 줄의 상대 돌을\n모두 파괴한다', cond: '내 돌 3개 이상' },
     { id: 'nothing',   name: '무소유',         cat: '대응', react: true, desc: '상대의 카드 발동시,\n자신의 패를 전부 버리고\n무효화할 수 있다.', cond: '상대 카드에 대응 · 내 패 1장 이상' },
     { id: 'latebloom', name: '대기만성',       cat: '전설', desc: '이번 판에 40수 이상을\n뒀을 경우 발동 가능하다.\n5번 연속으로 착수한다', cond: '판에 둔 수 40수 이상' },
     { id: 'blind',     name: '실명',   cat: '전설', desc: '5턴 동안 판의 상태를\n확인할 수 없게\n만든다.', cond: '없음' },
@@ -647,7 +647,8 @@
     if (!t || !inb(r, c)) return false;
     var v = G.board[r][c];
     switch (t.type) {
-      case 'sacrifice': case 'wager': case 'kingPick': return v === t.forPlayer;       // 전설 카드: 내 돌 고르기
+      case 'sacrifice': if (t.stage === 'line') return H.obeliskValid(G, t, r, c); return v === t.forPlayer;
+      case 'wager': case 'kingPick': return v === t.forPlayer;       // 전설 카드: 내 돌 고르기
       case 'windmill': return v === t.forPlayer && !isWindmill(G, r, c);
       case 'remove': return (v === t.opponent && !isProtected(G, r, c)) || (!!giantAt(G, r, c) && !isZoneCell(G, r, c));   // 폭파는 거대한 돌도 부술 수 있음
       case 'teleport': case 'shield': return v === t.forPlayer;

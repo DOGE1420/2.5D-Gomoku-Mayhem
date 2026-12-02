@@ -21,7 +21,7 @@ var CARD_EN = {
   weather: ['Freak Weather', 'Change the map to\nanother random map'],
   shield: ['Shield', 'Protect the 3×3 area\naround your stone.'],
   blockade: ['Blockade', 'Cancel the foe\'s\nnext card.'],
-  obelisk: ['Gomoku Colossus', 'Sacrifice 3 of your\nstones to destroy\na whole line'],
+  obelisk: ['Gomoku Colossus', 'Sacrifice 3 of your stones,\npick a line, and destroy\nevery enemy stone on it'],
   nothing: ['Nonpossession', 'When the foe plays a card,\ndiscard your whole hand\nto cancel it.'],
   latebloom: ['Late Bloomer', 'Usable after 40+ moves\nthis game. Place\n5 stones in a row.'],
   blind: ['Blindness', 'For 5 turns the foe\ncan\'t see the board.'],

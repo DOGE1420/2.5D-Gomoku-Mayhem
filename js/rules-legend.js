@@ -108,14 +108,21 @@
   /* ---------------- 대상을 고르는 전설 카드 (거신병 · 올인 돌 걸기 · 왕의 귀환) ---------------- */
   function legendTarget(G, t, r, c) {
     var p = t.forPlayer, v = G.board[r][c];
+    if (t.type === 'sacrifice' && t.stage === 'line') return obeliskLinePick(G, t, r, c);
     if (v !== p) return { ok: false };
     if (t.type === 'sacrifice' || t.type === 'wager') {
       var i = -1; t.picks.forEach(function (q, k) { if (q.r === r && q.c === c) i = k; });
       if (i !== -1) t.picks.splice(i, 1); else t.picks.push({ r: r, c: c });                // 다시 누르면 선택 취소
       if (t.picks.length < (t.need || 3)) { ev(G, { t: 'legendPick', picks: t.picks.map(function (q) { return { r: q.r, c: q.c }; }) }); return { ok: true, resolved: false }; }
+      if (t.type === 'sacrifice') {                                                         // 거신병: 바칠 돌 3개를 고른 뒤 부술 줄을 직접 고름
+        t.stage = 'line'; t.anchor = null;
+        ev(G, { t: 'legendPick', picks: t.picks.map(function (q) { return { r: q.r, c: q.c }; }) });
+        ev(G, { t: 'obeliskLine', p: p });
+        return { ok: true, resolved: false };
+      }
       lgFinish(G, p);
       var picks = t.picks; G.pending = null;
-      if (t.type === 'wager') allinStones(G, p, picks); else obeliskResolve(G, p, picks);
+      allinStones(G, p, picks);
       C.endIfBoardWin(G);
       return { ok: true, resolved: true };
     }
@@ -131,27 +138,42 @@
     C.removeStoneAt(G, q.r, q.c); C.lgLose(G, victim, q.r, q.c);
     ev(G, { t: 'remove', r: q.r, c: q.c, p: victim, why: why });
   }
-  // 🗿 희생한 돌 3개를 바친 뒤: 상대 돌이 가장 많은 줄을 분쇄
-  function obeliskResolve(G, p, picks) {
-    var opp = other(p), lines = [], i, k, s;
-    picks.forEach(function (q) { C.removeStoneAt(G, q.r, q.c); ev(G, { t: 'remove', r: q.r, c: q.c, p: p, why: 'sacrifice' }); });
-    for (i = 0; i < SIZE; i++) {
-      var row = [], col = [];
-      for (k = 0; k < SIZE; k++) { row.push({ r: i, c: k }); col.push({ r: k, c: i }); }
-      lines.push(row, col);
-    }
-    for (s = 0; s < SIZE * 2 - 1; s++) {
-      var d1 = [], d2 = [];
-      for (var r = 0; r < SIZE; r++) { var c1 = s - r, c2 = r - (s - SIZE + 1); if (R.inb(r, c1)) d1.push({ r: r, c: c1 }); if (R.inb(r, c2)) d2.push({ r: r, c: c2 }); }
-      lines.push(d1, d2);
-    }
-    var best = [], bestN = 0;
-    lines.forEach(function (line) {
-      var hits = line.filter(function (q) { return G.board[q.r][q.c] === opp && !C.isProtected(G, q.r, q.c); });
-      if (hits.length > bestN || (hits.length === bestN && hits.length > 0 && C.rnd(G) < 0.5)) { best = hits; bestN = hits.length; }
-    });
-    best.forEach(function (q) { removeStone(G, opp, q, 'smash'); });
+  // 🗿 거신병: 두 칸(a → b)으로 정한 줄(가로·세로·대각선) 전체. 같은 줄이 아니면 null
+  function obeliskLine(a, b) {
+    var dr = b.r - a.r, dc = b.c - a.c;
+    if ((!dr && !dc) || (dr && dc && Math.abs(dr) !== Math.abs(dc))) return null;
+    dr = Math.sign(dr); dc = Math.sign(dc);
+    var r = a.r, c = a.c, cells = [];
+    while (R.inb(r - dr, c - dc)) { r -= dr; c -= dc; }
+    while (R.inb(r, c)) { cells.push({ r: r, c: c }); r += dr; c += dc; }
+    return cells;
+  }
+  // 그 줄에서 부서질 상대 돌 (보호받는 돌 · 바칠 내 돌 제외)
+  function obeliskHits(G, p, cells) {
+    var opp = other(p);
+    return (cells || []).filter(function (q) { return G.board[q.r][q.c] === opp && !C.isProtected(G, q.r, q.c); });
+  }
+  // 줄 고르기: 첫 번째 칸 → 같은 줄 위의 두 번째 칸 (같은 칸을 다시 누르면 취소, 다른 줄이면 첫 칸을 다시 고름)
+  function obeliskLinePick(G, t, r, c) {
+    var p = t.forPlayer, a = t.anchor;
+    if (a && a.r === r && a.c === c) { t.anchor = null; ev(G, { t: 'lineAnchor', r: -1, c: -1 }); return { ok: true, resolved: false }; }
+    var cells = a && obeliskLine(a, { r: r, c: c });
+    if (!cells) { t.anchor = { r: r, c: c }; ev(G, { t: 'lineAnchor', r: r, c: c }); return { ok: true, resolved: false }; }
+    var hits = obeliskHits(G, p, cells);
+    if (!hits.length) return { ok: false, reason: 'empty' };
+    lgFinish(G, p); G.pending = null;
+    t.picks.forEach(function (q) { C.removeStoneAt(G, q.r, q.c); ev(G, { t: 'remove', r: q.r, c: q.c, p: p, why: 'sacrifice' }); });
+    hits.forEach(function (q) { removeStone(G, other(p), q, 'smash'); });
     C.pruneTraps(G);
+    C.endIfBoardWin(G);
+    return { ok: true, resolved: true };
+  }
+  // 화면 하이라이트용: 줄 고르기 중 (r,c)를 누를 수 있나
+  function obeliskValid(G, t, r, c) {
+    if (!t.anchor) return true;
+    if (t.anchor.r === r && t.anchor.c === c) return true;
+    var cells = obeliskLine(t.anchor, { r: r, c: c });
+    return !cells || obeliskHits(G, t.forPlayer, cells).length > 0;
   }
   // (r,c)에서 가장 가까운 빈 칸 (구멍 제외, 그 돌 주인이 승리 줄을 완성하지 않는 칸)
   function nearestEmpty(G, r, c, owner) {
@@ -292,6 +314,9 @@
     G.lgUsedThisTurn = false;
   };
   R.H.legendTarget = legendTarget;
+  R.H.obeliskValid = obeliskValid;
+  R.obeliskLine = obeliskLine;
+  R.obeliskHits = obeliskHits;
 
   R.legendProgress = legendProgress;
   R.canUseLegend = canUseLegend;

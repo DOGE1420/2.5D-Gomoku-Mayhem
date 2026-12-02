@@ -195,8 +195,12 @@ function legendGame(card, seed) {
   [[7,7],[8,8],[9,9]].forEach(([r,c]) => G.board[r][c] = BLACK);
   [[2,1],[2,2],[2,3],[2,4]].forEach(([r,c]) => G.board[r][c] = WHITE);
   ok(Rules.canUseLegend(G), '거신병: 내 돌 3개 이상이면 사용 가능');
-  Rules.useLegend(G); Rules.target(G, 7, 7); Rules.target(G, 8, 8); const r = Rules.target(G, 9, 9);
-  ok(r.resolved && [1,2,3,4].every(c => G.board[2][c] === EMPTY) && G.board[7][7] === EMPTY && G.lg.done[BLACK], '거신병: 3개를 바치면 상대 돌이 가장 많은 줄이 사라짐');
+  [[5,0],[5,1]].forEach(([r,c]) => G.board[r][c] = WHITE);
+  Rules.useLegend(G); Rules.target(G, 7, 7); Rules.target(G, 8, 8); const r0 = Rules.target(G, 9, 9);
+  ok(!r0.resolved && G.pending && G.pending.stage === 'line' && G.board[7][7] === BLACK, '거신병: 돌 3개를 고르면 줄 고르기로 넘어감');
+  ok(!Rules.target(G, 0, 0).resolved && !Rules.target(G, 0, 14).ok, '거신병: 상대 돌이 없는 줄은 고를 수 없음');
+  Rules.target(G, 5, 3); const r = Rules.target(G, 5, 9);
+  ok(r.resolved && [0,1].every(c => G.board[5][c] === EMPTY) && [1,2,3,4].every(c => G.board[2][c] === WHITE) && G.board[7][7] === EMPTY && G.lg.done[BLACK], '거신병: 고른 줄의 상대 돌만 사라짐');
   ok(!Rules.canUseLegend(G), '전설 카드는 판마다 한 번만');
 }
 {

@@ -23,6 +23,26 @@ function syncS() {
   S.mode = G.pending ? G.pending.type : null; S.pendingIdx = G.pending && humanTurn() ? G.pending.handIndex : -1;
 }
 
+/* ---------------- 거신병: 줄을 고르는 중 부서질 줄 미리 보기 ---------------- */
+var linePrevGroup = new THREE.Group(), linePrevKey = '';
+scene.add(linePrevGroup);
+function obeliskPreview(b) {
+  var t = G.pending, cells = b && t && t.anchor ? Rules.obeliskLine(t.anchor, b) : null;
+  var hits = cells ? Rules.obeliskHits(G, t.forPlayer, cells) : [];
+  var key = hits.length ? cells[0].r + ',' + cells[0].c + ',' + cells[cells.length - 1].r + ',' + cells[cells.length - 1].c + ':' + hits.length : '';
+  if (key === linePrevKey) return;
+  linePrevKey = key;
+  while (linePrevGroup.children.length) { var o = linePrevGroup.children.pop(); o.geometry.dispose(); o.material.dispose(); }
+  if (!key) return;
+  var a = cellAt(cells[0].r, cells[0].c), z = cellAt(cells[cells.length - 1].r, cells[cells.length - 1].c);
+  var len = Math.hypot(z.x - a.x, z.z - a.z) + 0.9, bar = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.5), new THREE.MeshBasicMaterial({ color: 0xff5a36, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+  bar.rotation.x = -Math.PI / 2; bar.rotation.z = -Math.atan2(z.z - a.z, z.x - a.x); bar.position.set((a.x + z.x) / 2, 0.045, (a.z + z.z) / 2); linePrevGroup.add(bar);
+  hits.forEach(function (q) {
+    var c = cellAt(q.r, q.c), rg = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.56, 28), new THREE.MeshBasicMaterial({ color: 0xff5a36, side: THREE.DoubleSide }));
+    rg.rotation.x = -Math.PI / 2; rg.position.set(c.x, 0.07, c.z); linePrevGroup.add(rg);
+  });
+}
+
 /* ---------------- 판 위의 표시: 풍차 · 보호막 · 함정 · 구멍 ---------------- */
 var markerGroup = new THREE.Group(); scene.add(markerGroup);
 var spinners = [], tradeFirst = null;
@@ -395,6 +415,8 @@ function handleEvent(e) {
       toast(t('toast.legend', { name: lc ? cardText(lc.id).name : t('legend.generic') }), 2400); return 0.2;
     }
     case 'legendPick': sfx('card'); return 0;
+    case 'lineAnchor': tradeFirst = e.r >= 0 ? { r: e.r, c: e.c } : null; sfx('card'); return 0;
+    case 'obeliskLine': if (!botColor || e.p !== botColor) toast(t('toast.pickLine'), 2600); return 0;
     case 'dark': toast(t('toast.dark', { n: e.turns || 5 }), 3000); sfx('magic'); return 0.3;
     case 'coin': toast(t(e.win ? 'toast.coinWin' : 'toast.coinLose'), 2800); sfx('card'); return 0.6;
     case 'slot': return playSlot(e.reels, e.win);

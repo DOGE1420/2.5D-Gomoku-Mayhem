@@ -100,6 +100,7 @@ function frame() {
       if (Rules.isValidTarget(G, rr, cc)) { ring.visible = true; ring.position.set(hp.x, 0.05, hp.z); ring.material.color.set(PEND_COLOR[G.pending.type] || 0xffd27a); }
     } else if (Rules.canPlace(G, rr, cc)) { ghost.visible = true; ghost.position.copy(hp); ghost.material.color.set(G.current === BLACK ? 0x17130f : 0xece4d2); }
   }
+  obeliskPreview(G.pending && G.pending.type === 'sacrifice' && G.pending.stage === 'line' && G.pending.anchor && hoverCell && topT > 0.85 && busy === 0 ? { r: hoverCell[1], c: hoverCell[0] } : null);
   if (tradeFirst && G.pending) { var tp = cellAt(tradeFirst.r, tradeFirst.c); ring2.visible = true; ring2.position.set(tp.x, 0.055, tp.z); }
   spinners.forEach(function (bl) { bl.rotation.y += dt * 2.4; });
   if (G.alk && G.alk.phase === 'sim' && busy === 0) {                       // 알까기 물리 (60Hz 고정 간격)
