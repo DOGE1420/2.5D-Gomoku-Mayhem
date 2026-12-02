@@ -16,7 +16,7 @@
   // ends: 사용하면 턴이 끝남 / target: 사용 뒤 판에서 대상을 고름
   var CARDS = [
     { id: 'chain',      name: '연속 착수', cat: '공격',   weight: 10, desc: '이번 턴에 3번 착수\n(이번 턴 돌의\n2칸 안엔 못 둠)' },
-    { id: 'windmill',   name: '풍차',      cat: '공격',   weight: 10, target: true, desc: '내 돌 하나를 풍차로\n만든다. 풍차가 된 돌은\n주변 8칸 안에 상대가\n두지 못한다.' },
+    { id: 'windmill',   name: '풍차',      cat: '공격',   weight: 10, target: true, desc: '내 돌 하나를 풍차로.\n그 주변 8칸에는\n상대가 두지 못한다.' },
     { id: 'alkkagi',    name: '알까기',    cat: '공격',   weight: 8,  desc: '사용자 턴 기준으로\n두 턴간 알까기 모드에\n돌입한다.' },
     { id: 'bomb',       name: '폭파',      cat: '방해',   weight: 5,  target: true, desc: '상대 돌 1개를 제거한다.\n해당 자리는 2턴간\n두지 못하게 된다.' },
     { id: 'trade',      name: '맞교환',    cat: '방해',   weight: 10, target: true, ends: true, desc: '맞닿은 흑·백 돌 한 쌍의\n색을 서로 바꿈\n(승리 줄은 제외)' },
@@ -27,7 +27,7 @@
     { id: 'meteor',     name: '운석',      cat: '무작위', weight: 5,  desc: '무작위 돌 1개를\n파괴한다.' },
     { id: 'sixsense',   name: '식스센스',  cat: '규칙',   weight: 8,  desc: '승리 조건이\n영구히 6목으로' },
     { id: 'wall',       name: '장벽',      cat: '지형',   weight: 7,  target: true, desc: '영구 장벽 하나를\n생성한다.' },
-    { id: 'trap',       name: '함정',      cat: '지형',   weight: 10, target: true, desc: '상대에게는 보이지 않는\n함정을 설치한다. 상대가\n함정 위에 착수 시 그 돌을\n파괴하고 나는 무작위\n일반 카드 한 장을 받는다.' },
+    { id: 'trap',       name: '함정',      cat: '지형',   weight: 10, target: true, desc: '상대에게 안 보이는\n함정을 놓는다. 상대가\n밟으면 그 돌을 부수고\n나는 카드 1장을 받는다.' },
     { id: 'snipe',      name: '저격',      cat: '방해',   weight: 4,  ends: true, desc: '상대 돌 무작위\n2개 제거' },
     { id: 'double',     name: '1+1',       cat: '보급',   weight: 6,  desc: '무작위 일반 카드\n2장 받는다.' },
     { id: 'giant',      name: '거대한 돌', cat: '희귀',   weight: 3,  desc: '발동 후, 자신이 착수하는\n돌이 3x3 크기의\n중립 바위로 바뀜.' },
@@ -41,14 +41,14 @@
   var LEGENDS = [
     { id: 'obelisk',   name: '오목의 거신병',  cat: '전설', desc: '내 돌 3개를 바치고\n줄 하나를 골라\n그 줄의 상대 돌을\n모두 파괴한다', cond: '내 돌 3개 이상' },
     { id: 'nothing',   name: '무소유',         cat: '대응', react: true, desc: '상대의 카드 발동시,\n자신의 패를 전부 버리고\n무효화할 수 있다.', cond: '상대 카드에 대응 · 내 패 1장 이상' },
-    { id: 'latebloom', name: '대기만성',       cat: '전설', desc: '이번 판에 40수 이상을\n뒀을 경우 발동 가능하다.\n5번 연속으로 착수한다', cond: '판에 둔 수 40수 이상' },
+    { id: 'latebloom', name: '대기만성',       cat: '전설', desc: '판에 40수 이상\n뒀을 때 사용.\n5번 연속으로 둔다.', cond: '판에 둔 수 40수 이상' },
     { id: 'blind',     name: '실명',   cat: '전설', desc: '5턴 동안 판의 상태를\n확인할 수 없게\n만든다.', cond: '없음' },
-    { id: 'clown',     name: '광대의 한 수',   cat: '전설', desc: '상대에 의해 내 돌이\n3개 이상 잃었을 경우\n발동할 수 있다.\n잃은 내 돌을 전부\n제자리로 되돌린다.', cond: '상대에 의해 내 돌 3개 이상 잃음' },
+    { id: 'clown',     name: '광대의 한 수',   cat: '전설', desc: '상대에게 내 돌을\n3개 이상 잃었을 때,\n잃은 돌을 전부\n제자리로 되돌린다.', cond: '상대에 의해 내 돌 3개 이상 잃음' },
     { id: 'sloth',     name: '나무늘보',       cat: '전설', desc: '패의 카드를\n즉시 전부 발동한다.', cond: '패 1장 이상' },
     { id: 'mirror',    name: '따라쟁이',       cat: '전설', desc: '상대가 사용한 최신의\n카드를 사용할 수 있다.', cond: '상대가 카드를 1장 이상 씀' },
-    { id: 'allin',     name: '올인',           cat: '전설', desc: '패 전부 또는 돌 3개 이상을\n배팅하고 슬롯머신을 돌린다.\n잭팟이 터질 경우 무작위의\n위치에 배팅한 돌의 갯수만큼\n판에 배치한다.', cond: '패 1장 이상 또는 내 돌 3개 이상' },
-    { id: 'turtle',    name: '토끼와 거북이',  cat: '전설', desc: '상대가 자신보다 돌이\n5개 이상일 경우 발동한다.\n자신은 4목이어도\n승리한다.', cond: '내 돌이 상대보다 5개 이상 적음' },
-    { id: 'king',      name: '왕의 귀환',      cat: '전설', desc: '자신의 돌 하나를 지정하여\n왕으로 만든다. 왕이 20턴간\n생존할 경우 무작위로 패를\n가능한 한 받으며, 새로운\n전설 카드 하나를 받는다.', cond: '내 돌이 1개 이상' }
+    { id: 'allin',     name: '올인',           cat: '전설', desc: '패 전부나 돌 3개 이상을\n걸고 슬롯머신을 돌린다.\n잭팟이면 건 돌만큼\n무작위 칸에 놓는다.', cond: '패 1장 이상 또는 내 돌 3개 이상' },
+    { id: 'turtle',    name: '토끼와 거북이',  cat: '전설', desc: '내 돌이 상대보다\n5개 이상 적을 때.\n나는 4목으로도\n승리한다.', cond: '내 돌이 상대보다 5개 이상 적음' },
+    { id: 'king',      name: '왕의 귀환',      cat: '전설', desc: '내 돌 하나를 왕으로.\n20턴 살아남으면\n패를 가득 채우고\n새 전설 카드를 받는다.', cond: '내 돌이 1개 이상' }
   ];
   var LEGEND_BY_ID = {}; LEGENDS.forEach(function (c) { c.legend = true; LEGEND_BY_ID[c.id] = c; });
   // 시작 능력 5종: 판마다 무작위 1개가 양쪽에 똑같이 적용
@@ -60,6 +60,13 @@
     { id: 'retry',    icon: 'retry', name: '재도전',         desc: '다시 뽑기를 3번 쓸 수 있음' }
   ];
   var ABILITY_BY_ID = {}; ABILITIES.forEach(function (c) { ABILITY_BY_ID[c.id] = c; });
+  // 선공 리스크 3종: 선공(흑)이 판마다 무작위 1개를 짊어짐 (선공 유리함을 덜기 위함)
+  var RISKS = [
+    { id: 'heavy',  name: '무거운 손',  desc: '패를 3장까지만 쥘 수 있음' },
+    { id: 'narrow', name: '좁은 선택',  desc: '카드를 2장 중에서 고름' },
+    { id: 'oneway', name: '외길',       desc: '다시 뽑기를 쓸 수 없음' }
+  ];
+  var RISK_BY_ID = {}; RISKS.forEach(function (c) { RISK_BY_ID[c.id] = c; });
   var H = {};   // rules-legend.js 가 채우는 훅
   // 맵: 판마다 무작위 하나. 라운드 = 흑·백이 한 번씩 둔 것 (백의 턴이 끝날 때 1 증가). 효과는 js/rules-world.js
   var MAP_LIST = [
@@ -111,7 +118,7 @@
       windmills: [], traps: [], craters: [], shields: [],
       lock: { 1: false, 2: false }, skip: { 1: false, 2: false },
       next: { giant: 0 }, giants: [], peek: null,
-      lg: lgFresh(), winOver: {}, immune: [], sturdy: { 1: 0, 2: 0 }, ab: { 1: null, 2: null }, refresh: { 1: 1, 2: 1 },
+      lg: lgFresh(), winOver: {}, immune: [], sturdy: { 1: 0, 2: 0 }, ab: { 1: null, 2: null }, risk: { 1: null, 2: null }, refresh: { 1: 1, 2: 1 },
       startQueue: null, counter: null, sloth: null, lgUsedThisTurn: false,
       round: 0, noMoveStreak: 0, map: 'classic', zone: 0, zoneWarn: false, frozen: [],
       alk: null, ev: [], log: []
@@ -124,6 +131,12 @@
       G.ab = { 1: ab, 2: ab };
       if (ab === 'retry') G.refresh = { 1: 3, 2: 3 };
       ev(G, { t: 'ability', id: ab });
+    }
+    if (opts.risk) {                                       // 선공 리스크: 흑만
+      var rk = opts.risk === 'random' ? RISKS[Math.floor(rnd(G) * RISKS.length)].id : opts.risk;
+      G.risk = { 1: rk, 2: null };
+      if (rk === 'oneway') G.refresh[BLACK] = 0;
+      ev(G, { t: 'risk', id: rk, p: BLACK });
     }
     // 캠페인용: cards false = 카드 없음 · zone false = 자기장 없음 · zoneStart = 자기장 시작 라운드 · forceLegend {색: 전설 id} · hand {색: [카드]}
     if (opts.cards === false) G.noCards = true;
@@ -217,8 +230,8 @@
   function ringOf(r, c) { return Math.min(r, c, SIZE - 1 - r, SIZE - 1 - c); }
   function isZoneCell(G, r, c) { return ringOf(r, c) < G.zone; }
   function disasterHits(G, p) { return G.ab[p] !== 'umbrella'; }   // 자연재해 면역은 맵 재해·쓰나미만 막음 (자기장은 막지 못함)
-  function handLimit(G, p) { return HAND_LIMIT + (G.ab[p] === 'pouch' ? 1 : 0); }
-  function draftSize(G, p) { return G.ab[p] === 'clover' ? 4 : 3; }
+  function handLimit(G, p) { return HAND_LIMIT + (G.ab[p] === 'pouch' ? 1 : 0) - (G.risk && G.risk[p] === 'heavy' ? 1 : 0); }
+  function draftSize(G, p) { return (G.ab[p] === 'clover' ? 4 : 3) - (G.risk && G.risk[p] === 'narrow' ? 1 : 0); }
   function isDark(G) { return G.lg.turnNo < G.lg.darkUntil; }          // 눈 감고 두기: 판이 어두운 중
   function lgWouldWin(G, r, c, p) {
     var keep = G.board[r][c]; G.board[r][c] = p;
@@ -862,7 +875,7 @@
     CARDS: CARDS, CARD_BY_ID: CARD_BY_ID, ALK: ALK, other: other, isStone: isStone, inb: inb,
     create: create, drain: drain, place: place, canPlace: canPlace, useCard: useCard, canUseCard: canUseCard,
     target: target, isValidTarget: isValidTarget, cancel: cancel, pickDraft: pickDraft,
-    isProtected: isProtected, isZoneCell: isZoneCell, ringOf: ringOf, giantAt: giantAt, MAP_LIST: MAP_LIST, MAP_BY_ID: MAP_BY_ID, ZONE: { START: ZONE_START, EVERY: ZONE_EVERY, MAX: ZONE_MAX }, core: core, H: H, LEGENDS: LEGENDS, LEGEND_BY_ID: LEGEND_BY_ID, ABILITIES: ABILITIES, ABILITY_BY_ID: ABILITY_BY_ID,
+    isProtected: isProtected, isZoneCell: isZoneCell, ringOf: ringOf, giantAt: giantAt, MAP_LIST: MAP_LIST, MAP_BY_ID: MAP_BY_ID, ZONE: { START: ZONE_START, EVERY: ZONE_EVERY, MAX: ZONE_MAX }, core: core, H: H, LEGENDS: LEGENDS, LEGEND_BY_ID: LEGEND_BY_ID, ABILITIES: ABILITIES, ABILITY_BY_ID: ABILITY_BY_ID, RISKS: RISKS, RISK_BY_ID: RISK_BY_ID,
     resign: resign, reroll: reroll, isDark: isDark, handLimit: handLimit, isWindmill: isWindmill, isBlockedForPlayer: isBlockedForPlayer,
     listStones: listStones, alkLaunch: alkLaunch, alkTick: alkTick, alkStep: alkStep, hasEmptyCell: hasEmptyCell,
     weightedSample: weightedSample, grantRandomCard: grantRandomCard

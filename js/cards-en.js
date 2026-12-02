@@ -3,7 +3,7 @@
 
 var CARD_EN = {
   chain: ['Chain Move', 'Place 3 stones this turn\n(not within 2 cells of\nthis turn\'s stones)'],
-  windmill: ['Windmill', 'Turn one of your stones\ninto a windmill. The foe\ncan\'t play in the 8 cells\naround it.'],
+  windmill: ['Windmill', 'Make one stone\na windmill. The foe\ncan\'t play next to it.'],
   alkkagi: ['Flick', 'Enter flick mode\nfor two of your turns.'],
   bomb: ['Bomb', 'Remove 1 enemy stone.\nThat cell is blocked\nfor 2 turns.'],
   trade: ['Swap', 'Swap colors of an adjacent\nblack-white pair\n(not on a winning line)'],
@@ -14,7 +14,7 @@ var CARD_EN = {
   meteor: ['Meteor', 'Destroy 1\nrandom stone.'],
   sixsense: ['Sixth Sense', 'Winning now needs\n6 in a row, for good'],
   wall: ['Wall', 'Raise one\npermanent wall.'],
-  trap: ['Trap', 'Set a hidden trap. If the\nfoe plays on it, the stone\nis destroyed and you get\na random normal card.'],
+  trap: ['Trap', 'Set a hidden trap.\nA foe stone placed on it\nbreaks and you\ndraw a card.'],
   snipe: ['Snipe', 'Remove 2 random\nenemy stones'],
   double: ['1+1', 'Get 2 random\nnormal cards.'],
   giant: ['Giant Stone', 'Your next stone becomes\na 3x3 neutral boulder.'],
@@ -28,9 +28,9 @@ var CARD_EN = {
   clown: ['Clown\'s Gambit', 'If the foe took 3+ of\nyour stones, put every\nlost stone back.'],
   sloth: ['Sloth', 'Play every card in\nyour hand at once.'],
   mirror: ['Copycat', 'Use the card the\nfoe played last.'],
-  allin: ['All In', 'Bet your hand or 3+ stones\nand spin the slots. On a\njackpot, that many stones\nland on random cells.'],
+  allin: ['All In', 'Bet your hand or\n3+ stones on the slots.\nJackpot: that many stones\nland on random cells.'],
   turtle: ['Tortoise & Hare', 'Usable if the foe has 5+\nmore stones than you.\nYou then win\nwith 4 in a row.'],
-  king: ['Return of the King', 'Make one stone a king.\nIf it survives 20 turns,\nfill your hand and get\na new legend card.'],
+  king: ['Return of the King', 'Make a stone king.\nIf it lives 20 turns,\nfill your hand and get\na new legend card.'],
   map_classic: ['Plains', 'A calm field\nwith no disasters'],
   map_summer: ['Summer', 'Every 5 rounds one black\nand one white stone\nmelt away'],
   map_winter: ['Winter', 'Every 5 rounds a stone\nfreezes for 2 rounds'],
@@ -41,10 +41,13 @@ var CARD_EN = {
   ab_pouch: ['Deep Pouch', 'Hold up to\n5 cards'],
   ab_clover: ['Lucky', 'Pick cards\nfrom 4 choices'],
   ab_sturdy: ['Sturdy Start', 'Your first 3 stones are\nforever safe from cards'],
-  ab_retry: ['Second Chance', 'Reroll\nup to 3 times']
+  ab_retry: ['Second Chance', 'Reroll\nup to 3 times'],
+  risk_heavy: ['Heavy Hand', 'Hold only\n3 cards'],
+  risk_narrow: ['Narrow Pick', 'Pick cards\nfrom 2 choices'],
+  risk_oneway: ['One Way', 'No rerolls'],
 };
-var CAT_EN = { '공격': 'Attack', '방해': 'Disrupt', '희귀': 'Rare', '무작위': 'Random', '규칙': 'Rule', '지형': 'Terrain', '보급': 'Supply', '수비': 'Defense', '전설': 'Legend', '대응': 'Counter', '날씨': 'Weather', '시작 능력': 'Start ability' };
-var FOOT_EN = { '턴 종료': 'Ends turn', '턴 유지': 'Keeps turn', '상대 카드에 대응': 'Counter', '턴마다 1번': 'Once per turn', '판마다 1번': 'Once per game', '이번 판의 날씨': 'This game', '양쪽 모두': 'Both sides' };
+var CAT_EN = { '공격': 'Attack', '방해': 'Disrupt', '희귀': 'Rare', '무작위': 'Random', '규칙': 'Rule', '지형': 'Terrain', '보급': 'Supply', '수비': 'Defense', '전설': 'Legend', '대응': 'Counter', '날씨': 'Weather', '시작 능력': 'Start ability', '선공 리스크': 'First-move risk' };
+var FOOT_EN = { '턴 종료': 'Ends turn', '턴 유지': 'Keeps turn', '상대 카드에 대응': 'Counter', '턴마다 1번': 'Once per turn', '판마다 1번': 'Once per game', '이번 판의 날씨': 'This game', '양쪽 모두': 'Both sides', '흑만': 'Black only' };
 
 // 지금 언어에 맞는 카드 글자 (분류 색은 원래 분류로 고름)
 function cardText(id) {

@@ -155,7 +155,50 @@ window.addEventListener('pointermove', function (e) {
 window.addEventListener('pointerup', function () { look.down = null; });
 window.addEventListener('pointercancel', function () { look.down = null; });
 dom.addEventListener('dblclick', function () { if (curScreen === 'game') lookReset(); });
+/* ---------------- 카드 길게 누르기: 설명을 크게 보여 줌 (패 · 뽑기 · 전설 칸 · 날씨/능력 카드) ---------------- */
+var lp = null, lpFired = false;
+function cardIdUnderPointer() {
+  if (draftMeshes.length) return hoverDraft >= 0 ? draftIds[hoverDraft] : null;
+  if (hoverInfo >= 0 && infoMeshes[hoverInfo]) return infoMeshes[hoverInfo].id;
+  if (hoverLegend) return G.lg.card[viewer()];
+  if (hoverCard >= 0) return G.hand[viewer()][hoverCard];
+  if (inspectIdx >= 0) return G.hand[viewer()][inspectIdx];
+  if (inspectLegend) return G.lg.card[viewer()];
+  if (inspectInfo >= 0 && infoMeshes[inspectInfo]) return infoMeshes[inspectInfo].id;
+  return null;
+}
+function showCardInfo(id) {
+  var T = cardText(id), c = CARDS[id], L = Rules.LEGEND_BY_ID[id], sub = [];
+  if (L && L.cond) sub.push(t('hint.condOnly', { cond: lang === 'en' && LEGEND_COND_EN[id] ? LEGEND_COND_EN[id] : L.cond }));
+  if (!L && !c.foot) sub.push(T.foot);
+  document.getElementById('cardInfoImg').src = histImg(id);
+  document.getElementById('cardInfoName').textContent = T.name;
+  document.getElementById('cardInfoDesc').textContent = T.desc.replace(/\s*\n\s*/g, ' ');
+  document.getElementById('cardInfoSub').textContent = sub.join(' · ');
+  document.getElementById('cardInfo').classList.add('show'); sfx('card');
+}
+document.getElementById('cardInfo').addEventListener('click', function (e) { e.stopPropagation(); document.getElementById('cardInfo').classList.remove('show'); });
+['pointerdown', 'pointerup'].forEach(function (k) { document.getElementById('cardInfo').addEventListener(k, function (e) { e.stopPropagation(); }); });
+dom.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+dom.addEventListener('pointerdown', function (e) {
+  if (lp) clearTimeout(lp.t);
+  lp = null; lpFired = false;
+  if (curScreen !== 'game' || !G || G.alk) return;
+  var x = e.clientX, y = e.clientY, pt = e.pointerType;
+  lp = { x: x, y: y, t: setTimeout(function () {
+    lp = null;
+    setPointer({ clientX: x, clientY: y, pointerType: pt }); updateHover();
+    var id = cardIdUnderPointer();
+    if (pt === 'touch') { hoverCard = -1; hoverInfo = -1; hoverCell = null; hoverTable = false; handUp = false; }
+    if (!id || !CARDS[id]) return;
+    lpFired = true; look.down = null; showCardInfo(id);
+  }, 450) };
+});
+window.addEventListener('pointermove', function (e) { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) { clearTimeout(lp.t); lp = null; } });
+window.addEventListener('pointerup', function () { if (lp) { clearTimeout(lp.t); lp = null; } });
+window.addEventListener('pointercancel', function () { if (lp) { clearTimeout(lp.t); lp = null; } });
 dom.addEventListener('click', function (e) {
+  if (lpFired) { lpFired = false; return; }                               // 길게 누른 것은 누르기로 치지 않음
   if (look.dragged) { look.dragged = false; return; }                     // 둘러보려고 끈 것은 누르기로 치지 않음
   if (curScreen !== 'game') return;
   ac(); if (actx && actx.state === 'suspended') actx.resume();
@@ -178,9 +221,10 @@ dom.addEventListener('click', function (e) {
   // 터치는 '호버'가 없으므로 탭이 끝나면 호버 효과를 지움
   if (e.pointerType === 'touch') { hoverCard = -1; hoverInfo = -1; hoverCell = null; hoverTable = false; handUp = false; }
 });
-function escBusy() { return infoRevealing() || inspectInfo >= 0 || inspectLegend || inspectIdx >= 0 || !!G.pending; }   // ESC 로 먼저 닫을 것이 있나 (없으면 ESC 는 설정 창을 엶, menu.js)
+function escBusy() { return document.getElementById('cardInfo').classList.contains('show') || infoRevealing() || inspectInfo >= 0 || inspectLegend || inspectIdx >= 0 || !!G.pending; }   // ESC 로 먼저 닫을 것이 있나 (없으면 ESC 는 설정 창을 엶, menu.js)
 window.addEventListener('keydown', function (e) {
   if (curScreen !== 'game') return;
+  if (e.key === 'Escape' && document.getElementById('cardInfo').classList.contains('show')) { document.getElementById('cardInfo').classList.remove('show'); return; }
   if (e.key === 'Escape') { if (infoRevealing() || inspectInfo >= 0) { infoReveal.t = 0; inspectInfo = -1; } else if (inspectLegend) { inspectLegend = false; hideLegendHint(); } else if (inspectIdx >= 0) inspectIdx = -1; else if (G.pending) cancelMode(); }
   else if (e.key === 'v' || e.key === 'V') setTopView(topGoal < 0.5);
 });

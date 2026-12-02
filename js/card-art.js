@@ -419,14 +419,15 @@ function cardTexture(id) {
   for (var s = 0; s < 14; s++) { g.fillStyle = INK; g.globalAlpha = rnd(0.25, 0.7); g.beginPath(); g.arc(rnd(50, W - 50), rnd(170, 360), rnd(0.8, 3.4), 0, 7); g.fill(); }   // 잉크 튄 자국
   g.globalAlpha = 1;
 
-  // 설명: 칸(가로 284 · 세로 100)에 맞게 글자 크기를 줄이고, 한 글자만 남는 줄은 만들지 않음
+  // 설명: 칸(가로 296 · 세로 112)에 맞게 글자 크기를 줄이고, 한 글자만 남는 줄은 만들지 않음 (긴 설명도 너무 작아지지 않게 줄 간격을 좁힘)
   g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
-  var size = 25, lines = [], nExplicit = T.desc.split('\n').length;
-  [25, 23, 21, 19, 17, 15].some(function (sz) {           // 줄바꿈 없이 의도한 줄 그대로 들어가는 가장 큰 글자 크기
-    size = sz; g.font = sz + 'px ' + TEXT_FONT; lines = wrapText(g, T.desc, W - 100);
-    return lines.length === nExplicit && lines.length * sz * 1.3 <= 100;
+  var size = 25, lines = [], nExplicit = T.desc.split('\n').length, lhK = 1.3;
+  [25, 23, 21, 20, 19, 18, 17, 15].some(function (sz) {   // 줄바꿈 없이 의도한 줄 그대로 들어가는 가장 큰 글자 크기
+    size = sz; g.font = sz + 'px ' + TEXT_FONT; lines = wrapText(g, T.desc, W - 88);
+    lhK = lines.length >= 4 ? 1.2 : 1.3;
+    return lines.length === nExplicit && lines.length * sz * lhK <= 112;
   });
-  var lh = size * 1.3, y0 = 438 - (lines.length - 1) * lh / 2;
+  var lh = size * lhK, y0 = 434 - (lines.length - 1) * lh / 2;
   g.globalAlpha = 0.9;
   lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh); });
   g.globalAlpha = 1;
@@ -560,7 +561,7 @@ function withSeed(key, fn) {
   try { fn(); } finally { Math.random = keep; }
 }
 // 분류별 룬 잉크 색 (검정에 가까운 색에 분류 색을 섞음)
-var CAT_TINT = { '날씨': '#1b3144', '시작 능력': '#1f3a16', '공격': '#4a150e', '방해': '#3c1d42', '희귀': '#4e3a08', '무작위': '#1b3144', '규칙': '#2a2a2a', '지형': '#1f3a16', '보급': '#4a2c0c', '수비': '#14284a', '전설': '#4a3406' };
+var CAT_TINT = { '날씨': '#1b3144', '시작 능력': '#1f3a16', '공격': '#4a150e', '방해': '#3c1d42', '희귀': '#4e3a08', '무작위': '#1b3144', '규칙': '#2a2a2a', '지형': '#1f3a16', '보급': '#4a2c0c', '수비': '#14284a', '전설': '#4a3406', '선공 리스크': '#4a150e' };
 function accSpots(g, n, rgb, a0, a1, r0, r1, box) {
   for (var i = 0; i < n; i++) { g.fillStyle = 'rgba(' + rgb + ',' + rnd(a0, a1) + ')'; g.beginPath(); g.arc(rnd(box[0], box[2]), rnd(box[1], box[3]), rnd(r0, r1), 0, 7); g.fill(); }
 }
@@ -705,6 +706,20 @@ function cardBackTexture() {
       inkPath(g, [[cx - 110, cy + 84], [cx + 110, cy + 84]], 3.6);
       [[-46, 40], [0, 26], [46, 40]].forEach(function (d) { inkPath(g, circlePts(cx + d[0], cy + d[1], 17, 14), 3, { closed: true, fill: true }); });
       inkPath(g, [[cx, cy - 40], [cx, cy - 92], [cx + 34, cy - 82], [cx, cy - 72]], 2.6);
+    },
+    risk_heavy: function (g, cx, cy) {            // 무거운 손: 카드 세 장을 누르는 큰 추
+      [[-40, -0.2], [0, 0], [40, 0.2]].forEach(function (d) { g.save(); g.translate(cx + d[0], cy + 40); g.rotate(d[1]); inkPath(g, [[-22, -32], [22, -32], [22, 32], [-22, 32]], 2.6, { closed: true }); g.restore(); });
+      inkPath(g, [[cx - 46, cy - 6], [cx - 34, cy - 70], [cx + 34, cy - 70], [cx + 46, cy - 6]], 3.6, { closed: true, fill: true });
+      inkPath(g, circlePts(cx, cy - 84, 12, 12), 3, { closed: true });
+    },
+    risk_narrow: function (g, cx, cy) {           // 좁은 선택: 좁은 틈 사이의 카드 두 장
+      inkPath(g, [[cx - 110, cy - 80], [cx - 56, cy - 10], [cx - 56, cy + 84]], 3.4); inkPath(g, [[cx + 110, cy - 80], [cx + 56, cy - 10], [cx + 56, cy + 84]], 3.4);
+      [[-20, -0.08], [20, 0.08]].forEach(function (d) { g.save(); g.translate(cx + d[0], cy + 30); g.rotate(d[1]); inkPath(g, [[-18, -28], [18, -28], [18, 28], [-18, 28]], 2.6, { closed: true }); g.restore(); });
+    },
+    risk_oneway: function (g, cx, cy) {           // 외길: 되돌아갈 수 없는 한 방향 화살표
+      inkPath(g, [[cx - 110, cy + 60], [cx - 40, cy + 10], [cx + 20, cy + 20], [cx + 90, cy - 50]], 3.6);
+      inkPath(g, [[cx + 56, cy - 54], [cx + 90, cy - 50], [cx + 84, cy - 16]], 3.4);
+      inkPath(g, [[cx - 90, cy - 70], [cx - 50, cy - 30]], 3); inkPath(g, [[cx - 50, cy - 70], [cx - 90, cy - 30]], 3);
     },
     ab_retry: function (g, cx, cy) {              // 재도전: 카드 주위를 도는 두 화살표
       inkPath(g, [[cx - 26, cy - 40], [cx + 26, cy - 40], [cx + 26, cy + 34], [cx - 26, cy + 34]], 3, { closed: true });

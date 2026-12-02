@@ -11,7 +11,7 @@ function reset(opts) {
   if (alkUI) alkUI.meshes.forEach(function (m) { if (m) scene.remove(m); });
   Object.keys(giantMeshes).forEach(function (k) { scene.remove(giantMeshes[k]); }); giantMeshes = {};
   if (typeof histReset === 'function') histReset();
-  G = Rules.create(opts === undefined || (opts && opts.type) ? { legends: true, ability: 'random', map: 'random' } : opts); anims.length = 0; busy = 0; tradeFirst = null; alkUI = null; alkAcc = 0;
+  G = Rules.create(opts === undefined || (opts && opts.type) ? { legends: true, ability: 'random', risk: 'random', map: 'random' } : opts); anims.length = 0; busy = 0; tradeFirst = null; alkUI = null; alkAcc = 0;
   closeDraftUI(); aimBand.visible = aimDir.visible = false;
   elBanner.style.display = 'none'; setTopView(false, true); clearPlayed(); clearBurns();
   applyThemeFor(G.map);
@@ -32,6 +32,7 @@ function resize() {
   // 직부감: 패는 숨기므로 판(17칸 폭)이 화면 86% 높이·94% 폭 안에 들어오는 높이
   var th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   topH = Math.max((17 / 0.86) / (2 * th), (17 / 0.94) / (2 * th * camera.aspect));
+  if (IS_TOUCH) topH = Math.max((15.6 / 0.86) / (2 * th), (15.6 / 0.98) / (2 * th * camera.aspect));   // 폰·태블릿: 판 테두리는 조금 잘라도 칸이 크게 보이게
   topDz = -0.025 * 2 * topH * th;     // 위쪽 안내 문구를 피해 살짝 아래로
 }
 window.addEventListener('resize', resize);
@@ -100,6 +101,7 @@ function frame() {
       if (Rules.isValidTarget(G, rr, cc)) { ring.visible = true; ring.position.set(hp.x, 0.05, hp.z); ring.material.color.set(PEND_COLOR[G.pending.type] || 0xffd27a); }
     } else if (Rules.canPlace(G, rr, cc)) { ghost.visible = true; ghost.position.copy(hp); ghost.material.color.set(G.current === BLACK ? 0x17130f : 0xece4d2); }
   }
+  syncChainZone();
   obeliskPreview(G.pending && G.pending.type === 'sacrifice' && G.pending.stage === 'line' && G.pending.anchor && hoverCell && topT > 0.85 && busy === 0 ? { r: hoverCell[1], c: hoverCell[0] } : null);
   if (tradeFirst && G.pending) { var tp = cellAt(tradeFirst.r, tradeFirst.c); ring2.visible = true; ring2.position.set(tp.x, 0.055, tp.z); }
   spinners.forEach(function (bl) { bl.rotation.y += dt * 2.4; });

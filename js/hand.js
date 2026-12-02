@@ -216,6 +216,7 @@ function rebuildInfo() {
   var ids = [];
   if (G.map && CARDS['map_' + G.map]) ids.push('map_' + G.map);
   var ab = G.ab && G.ab[viewer()]; if (ab && CARDS['ab_' + ab]) ids.push('ab_' + ab);
+  var rk = G.risk && G.risk[viewer()]; if (rk && CARDS['risk_' + rk]) ids.push('risk_' + rk);
   ids.forEach(function (id, i) {
     var m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: cardTexture(id), transparent: true, alphaTest: 0.02 }));
     var vs = viewSize(); m.position.set(-vs.vw / 2 + 0.6, vs.vh / 2 + 2, 0.2); m.scale.set(0.3, 0.3, 1);
@@ -233,7 +234,8 @@ function infoSlotTarget(i, o) {
     return { x: (j - (shown.length - 1) / 2) * gap, y: 0.1, z: 0.95, s: s, tint: 1 };
   }
   var hov = hoverInfo === i, sc = (camera.aspect < 0.95 ? 0.26 : 0.32) * (hov ? 1.12 : 1);
-  var px2w = vs.vh / window.innerHeight, top = (camera.aspect < 0.95 ? 60 : 56) * px2w;      // 왼쪽 위 (차례 표시 높이)
+  var hb = camera.aspect < 0.95 && elHudSub && elHudSub.firstChild ? elHudSub.getBoundingClientRect().bottom + 8 : 0;   // 세로 화면: 날씨 예고 줄 아래로
+  var px2w = vs.vh / window.innerHeight, top = Math.max(camera.aspect < 0.95 ? 60 : 56, hb) * px2w;      // 왼쪽 위 (차례 표시 높이)
   var x = -vs.vw / 2 + 14 * px2w + 0.1 + 0.95 * sc + i * (1.6 * sc + 0.1);
   var y = vs.vh / 2 - top - 0.08 - 1.125 * sc - (hov ? 0.1 : 0);
   if (topGoal > 0.5 && !hov) y = vs.vh / 2 + 2;                // 직부감: 위로 숨김

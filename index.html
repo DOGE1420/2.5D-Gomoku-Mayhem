@@ -22,7 +22,11 @@
   #totemFlash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 9; background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(255,120,40,.22), rgba(40,4,0,.15) 50%, rgba(10,0,0,.7) 100%); }
   #totemFlash.go { animation: totemFlash 1.4s ease-out; } @keyframes totemFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
   #hud { position: fixed; top: 12px; left: 0; right: 0; padding: 0 190px; box-sizing: border-box; text-align: center; color: #e8d9b5; pointer-events: none; text-shadow: 0 2px 6px #000; }
-  #turn { font-size: 20px; letter-spacing: 1px; }
+  #turn { display: inline-block; font-size: 20px; letter-spacing: 1px; padding: 4px 16px; border-radius: 999px; border: 1px solid transparent; }
+  #turn.tb { background: rgba(14,10,6,.88); border-color: #8a6a36; color: #f1e2b8; box-shadow: 0 0 14px rgba(0,0,0,.6); }
+  #turn.tw { background: rgba(236,226,206,.94); border-color: #8a6a36; color: #2a1b0d; text-shadow: none; box-shadow: 0 0 14px rgba(255,220,160,.35); }
+  #turn.pulse { animation: turnPulse .9s ease-out; } @keyframes turnPulse { 0% { transform: scale(1.25); box-shadow: 0 0 28px rgba(255,190,90,.9); } 100% { transform: scale(1); } }
+  #hudSub { margin-top: 6px; font-size: 13px; color: #d8c391; } #hudSub:empty { display: none; } #hudSub span { display: inline-block; white-space: nowrap; margin: 0 8px; }
   @media (max-width: 600px) { #turn { font-size: 15px; } .btn { padding: 6px 10px; } #hud { padding: 0 92px 0 104px; } #mapSel { left: 12px; right: auto; top: 12px; max-width: 84px; font-size: 12px; } #endturn { top: 52px; } }
   .btn { position: fixed; top: 12px; padding: 8px 14px; background: #2a1d12; color: #e8d9b5; border: 1px solid #6b4f2e; border-radius: 4px; cursor: pointer; font: inherit; font-size: 13px; }
   .btn:hover { background: #3a2917; }
@@ -116,6 +120,11 @@
   #cardHover.show { opacity: 1; }
   #cardPeek { position: fixed; inset: 0; z-index: 59; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); cursor: pointer; }
   #cardPeek.show { display: flex; } #cardPeek img { height: min(78vh, 135vw, 560px); filter: drop-shadow(0 14px 34px rgba(0,0,0,.9)); }
+  /* 카드를 길게 누르면: 큰 그림 + 읽기 쉬운 설명 */
+  #cardInfo { position: fixed; inset: 0; z-index: 59; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; box-sizing: border-box; background: rgba(0,0,0,.72); cursor: pointer; }
+  #cardInfo.show { display: flex; } #cardInfo img { height: min(46vh, 90vw, 440px); filter: drop-shadow(0 10px 28px rgba(0,0,0,.9)); }
+  #cardInfo .ci { width: min(440px, 100%); padding: 14px 18px; box-sizing: border-box; background: linear-gradient(180deg, #231609, #160d05); border: 1px solid #8a6a36; border-radius: 10px; color: #f1e2b8; text-align: center; }
+  #cardInfoName { font-size: 22px; letter-spacing: 1px; color: #f1dca4; } #cardInfoDesc { margin-top: 8px; font-size: 18px; line-height: 1.5; word-break: keep-all; } #cardInfoSub { margin-top: 8px; font-size: 14px; color: #c9a862; } #cardInfoSub:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { #historyPanel, #historyPanel.show, #historyShade, #historyShade.show { transition: none; } }
   /* 설정: 화면 위에서 내려오는 판 (ESC 또는 오른쪽 위 톱니 버튼) */
   #settingsShade { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
@@ -247,6 +256,7 @@
 </div>
 <img id="cardHover" alt="">
 <div id="cardPeek"><img id="cardPeekImg" alt=""></div>
+<div id="cardInfo"><img id="cardInfoImg" alt=""><div class="ci"><div id="cardInfoName"></div><div id="cardInfoDesc"></div><div id="cardInfoSub"></div></div></div>
 <div id="menu" class="screen show">
   <canvas id="menuBg"></canvas>
   <h1 data-i18n="title"></h1>
@@ -295,7 +305,7 @@
 <audio id="bgm" loop preload="auto" src="assets/audio/bgm-menu.mp3"></audio>
 
 <div id="vignette"></div>
-<div id="hud"><div id="turn"></div></div>
+<div id="hud"><div id="turn"></div><div id="hudSub"></div></div>
 <button id="endturn" class="btn" data-i18n="endturn">턴 종료</button>
 <select id="mapSel" class="btn"></select>
 <div id="notice"></div>

@@ -15,8 +15,29 @@ function updateHUD() {
   if (G.next.giant === G.current) b.push('[[rock]]');
   if (G.winOver[G.current]) b.push(t('hud.win4'));
   if (G.winLength === 6) b.push(t('hud.win6'));
+  var mover = G.alk ? G.alk.order[G.alk.idx] : G.current;
+  if (!G.alk && G.needed > 1 && G.done < G.needed && !G.gameOver) tx += ' ' + (G.done + 1) + '/' + G.needed;   // 연속 착수: 몇 번째 수인지
   elTurn.innerHTML = H(tx + (b.length ? '  ' + b.join(' ') : ''));
+  elTurn.className = G.gameOver ? '' : (mover === BLACK ? 'tb' : 'tw');
+  var key = G.gameOver ? '' : mover + ':' + G.round + ':' + (G.lg ? G.lg.turnNo : 0);
+  if (key && key !== hudTurnKey) { elTurn.classList.remove('pulse'); void elTurn.offsetWidth; elTurn.classList.add('pulse'); }   // 차례가 바뀌면 한 번 반짝
+  hudTurnKey = key;
+  elHudSub.innerHTML = H(nextEventsText());
   elEnd.style.display = 'none';
+}
+var hudTurnKey = '', elHudSub = document.getElementById('hudSub');
+// 다음 날씨 이벤트 · 자기장까지 남은 라운드 (라운드 = 흑·백이 한 번씩 둔 것)
+function nextEventsText() {
+  if (!G || G.gameOver || (typeof tut !== 'undefined' && tut)) return '';
+  function after(test) { for (var k = 1; k <= 80; k++) if (test(G.round + k)) return k; return 0; }
+  var out = [], ev2 = { summer: ['sun', 'ev.heat', function (R) { return R % 5 === 0; }], winter: ['snow', 'ev.cold', function (R) { return R % 5 === 0; }],
+    desert: ['cactus', 'ev.sand', function (R) { return R >= 8 && (R - 8) % 4 === 0; }] }[G.map];
+  if (ev2 && !(G.ab[1] === 'umbrella' && G.ab[2] === 'umbrella')) { var n = after(ev2[2]); if (n) out.push(t('hud.next', { icon: '[[' + ev2[0] + ']]', name: t(ev2[1]), n: n })); }
+  if (!G.noZone && G.zone < Rules.ZONE.MAX) {
+    var ZS = G.zoneStart || Rules.ZONE.START, z = after(function (R) { return R >= ZS && (R - ZS) % Rules.ZONE.EVERY === 0; });
+    if (z) out.push(t('hud.next', { icon: '[[bolt]]', name: t('ev.zone'), n: z }));
+  }
+  return out.map(function (x) { return '<span>' + x + '</span>'; }).join('');
 }
 function syncS() {
   S.turn = G.current; S.over = G.gameOver;
@@ -40,6 +61,31 @@ function obeliskPreview(b) {
   hits.forEach(function (q) {
     var c = cellAt(q.r, q.c), rg = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.56, 28), new THREE.MeshBasicMaterial({ color: 0xff5a36, side: THREE.DoubleSide }));
     rg.rotation.x = -Math.PI / 2; rg.position.set(c.x, 0.07, c.z); linePrevGroup.add(rg);
+  });
+}
+
+/* ---------------- 연속 착수: 이번 턴에 둔 돌의 2칸 안(못 두는 칸)을 붉게 ---------------- */
+var chainGroup = new THREE.Group(), chainKey = '', chainMat = new THREE.MeshBasicMaterial({ color: 0xa8200c, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }), chainGeo = new THREE.PlaneGeometry(0.92, 0.92);
+scene.add(chainGroup);
+// 연속 착수의 거리 제한 · 상대 풍차 주변 8칸: 내 차례에 돌을 둘 수 없는 빈 칸
+function syncChainZone() {
+  var cells = [];
+  if (G && !G.gameOver && !G.alk && !G.pending && !G.draft && humanTurn() && !Rules.isDark(G)) {
+    var chain = G.done > 0 && G.done < G.needed && G.placed.length && G.lg.big !== G.current;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      if (G.board[r][c] !== EMPTY) continue;
+      var bad = (chain && G.placed.some(function (q) { return Math.max(Math.abs(r - q.r), Math.abs(c - q.c)) <= 2; })) ||
+        G.windmills.some(function (w) { var v = G.board[w.r][w.c]; return Rules.isStone(v) && v !== G.current && Math.max(Math.abs(w.r - r), Math.abs(w.c - c)) === 1; });
+      if (bad) cells.push(r * N + c);
+    }
+  }
+  var key = cells.join(',');
+  if (key === chainKey) return;
+  chainKey = key;
+  while (chainGroup.children.length) chainGroup.remove(chainGroup.children[0]);
+  cells.forEach(function (k) {
+    var p = cellAt(Math.floor(k / N), k % N), m = new THREE.Mesh(chainGeo, chainMat);
+    m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.035, p.z); chainGroup.add(m);
   });
 }
 
@@ -429,7 +475,7 @@ function handleEvent(e) {
     case 'rule': if (e.turtle) toast(t('toast.turtle'), 2600); else toast(t('toast.six'), 2600); return 0.2;
     case 'slothDone': return 0;
     case 'start': handDirty = true; revealInfo(); return 0;
-    case 'legendPicked': case 'ability': handDirty = true; return 0;
+    case 'legendPicked': case 'ability': case 'risk': handDirty = true; return 0;
     case 'turn': onTurnChanged(); tutOnTurn(); return 0.15;
     case 'draft': if (botColor && e.p === botColor) return 0.3; openDraftUI(e.picks, e.kind, e.refresh, e.p); return 0.3;
     case 'alkTurn': startAlkUI(); return 0;

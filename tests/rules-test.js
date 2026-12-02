@@ -311,6 +311,17 @@ function legendGame(card, seed) {
 }
 
 
+console.log('[선공 리스크]');
+{
+  const A = Rules.create({ rng: seeded(41), risk: 'heavy' });
+  ok(A.risk[BLACK] === 'heavy' && !A.risk[WHITE] && Rules.handLimit(A, BLACK) === 3 && Rules.handLimit(A, WHITE) === 4, '무거운 손: 흑만 패 3장');
+  const B = Rules.create({ rng: seeded(42), risk: 'narrow' });
+  ok(Rules.core.draftPicks(B, BLACK, 'card').length === 2 && Rules.core.draftPicks(B, WHITE, 'card').length === 3, '좁은 선택: 흑만 2장 중에서');
+  const C2 = Rules.create({ rng: seeded(43), risk: 'oneway', ability: 'retry' });
+  ok(C2.refresh[BLACK] === 0 && C2.refresh[WHITE] === 3, '외길: 흑만 다시 뽑기 없음');
+  const D = Rules.create({ rng: seeded(44), risk: 'random' });
+  ok(['heavy', 'narrow', 'oneway'].indexOf(D.risk[BLACK]) >= 0, '무작위 리스크');
+}
 console.log('[맵 · 자기장]');
 function passes(G, n) { for (let i = 0; i < n; i++) Rules.core.passTurn(G); }
 function fill(G) { [[3,3],[3,5],[5,3],[10,10]].forEach(([r,c]) => G.board[r][c] = BLACK); [[4,4],[4,6],[6,4],[11,11]].forEach(([r,c]) => G.board[r][c] = WHITE); }

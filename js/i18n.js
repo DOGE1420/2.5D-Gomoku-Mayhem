@@ -9,6 +9,7 @@ var I18N = {
   ko: {
     'hud.win4': '[[turtle]]4목',
     'hud.win6': '6목',
+    'hud.next': '{icon} {name} {n}라운드 후', 'ev.heat': '폭염', 'ev.cold': '한파', 'ev.sand': '모래폭풍', 'ev.zone': '자기장',
     'toast.zoneN': '[[bolt]] 자기장이 줄어듭니다 — 바깥 줄의 돌 {n}개가 사라졌습니다',
     'toast.zone': '[[bolt]] 자기장이 줄어듭니다 (바깥 줄은 이제 둘 수 없음)',
     'toast.zoneWarn': '[[bolt]] 다음 라운드에 자기장이 줄어듭니다 (바깥 한 줄)',
@@ -37,6 +38,7 @@ var I18N = {
     'toast.six': '[[eye]] 이제 6목이 되어야 승리합니다',
     'hint.used': '이미 사용함',
     'hint.cond': '조건: {cond}  —  현재: {now}',
+    'hint.condOnly': '조건: {cond}',
     'hint.ok': '  [[check]] 사용 가능',
     'counter.ask': '{who} — [[zen]] 무소유! {other}이(가) "{card}" 카드를 씁니다. 막을까요? (내 패 전부 버림) · {s}초',
     'counter.yes': '막기',
@@ -80,6 +82,7 @@ var I18N = {
   en: {
     'hud.win4': '[[turtle]]4 wins',
     'hud.win6': '6 to win',
+    'hud.next': '{icon} {name} in {n} rounds', 'ev.heat': 'Heatwave', 'ev.cold': 'Cold snap', 'ev.sand': 'Sandstorm', 'ev.zone': 'Zone',
     'toast.zoneN': '[[bolt]] The zone closes in — {n} stones on the outer line are gone',
     'toast.zone': '[[bolt]] The zone closes in (the outer line is now off limits)',
     'toast.zoneWarn': '[[bolt]] The zone closes in next round (one outer line)',
@@ -108,6 +111,7 @@ var I18N = {
     'toast.six': '[[eye]] Winning now needs 6 in a row',
     'hint.used': 'Already used',
     'hint.cond': 'Condition: {cond}  —  now: {now}',
+    'hint.condOnly': 'Condition: {cond}',
     'hint.ok': '  [[check]] Ready',
     'counter.ask': '{who} — [[zen]] Nonpossession! {other} plays "{card}". Block it? (discards your whole hand) · {s}s',
     'counter.yes': 'Block',

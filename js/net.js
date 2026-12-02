@@ -183,7 +183,7 @@ function netStart(seed) {
   humanColor = NET.me; botColor = Rules.other(NET.me); botThinking = false; botJob++;
   netRngS = seed | 0;
   setLobbyNote(null); $('roomCodeBox').classList.remove('show');
-  bgmNewGame(); showScreen('game'); reset({ legends: true, ability: 'random', map: 'random', rng: netRng });
+  bgmNewGame(); showScreen('game'); reset({ legends: true, ability: 'random', risk: 'random', map: 'random', rng: netRng });
   toast(t('net.youAre', { who: t(NET.me === BLACK ? 'who.black' : 'who.white') }), 3200);
   netOn(NET.ref.child('moves'), 'child_added', function (s) {
     var m = s.val(); if (!m || m.by === NET.me) return;

@@ -178,7 +178,7 @@ $('levelOptions').addEventListener('click', function (e) {
 $('sideBack').addEventListener('click', function () { showScreen(gameMode === 'bot' ? 'menu' : 'level'); });
 $('sideOptions').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-side]'); if (!b) return;
-  endGameScreens(); gameMode = 'bot'; botStart(b.dataset.side); bgmNewGame(); showScreen('game'); reset({ legends: true, ability: 'random', map: 'random', noLegend: ['blind'] });
+  endGameScreens(); gameMode = 'bot'; botStart(b.dataset.side); bgmNewGame(); showScreen('game'); reset({ legends: true, ability: 'random', risk: 'random', map: 'random', noLegend: ['blind'] });
 });
 function openLobby() { setLobbyNote(null); $('roomCodeBox').classList.remove('show'); $('joinCode').value = ''; setMenuNote(null); showScreen('lobby'); }
 $('modeMp').addEventListener('click', openLobby);
