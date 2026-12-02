@@ -28,15 +28,21 @@
     box.classList.add('show');
   }
 
+  var last = 0, asked = false;
   function check() {
+    if (asked || Date.now() - last < 60000) return;
+    last = Date.now();
     fetch('https://api.github.com/repos/DOGE1420/2.5D-Gomoku-Mayhem/releases/tags/' + tag, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rel) {
         if (!rel) return;
         var a = rel.assets.filter(function (x) { return x.name === name; })[0];
         var m = a && /build (\d+)/.exec(a.label || '');
-        if (m && +m[1] > +B.v) ask(a.browser_download_url, m[1]);
+        if (m && +m[1] > +B.v && !asked) { asked = true; ask(a.browser_download_url, m[1]); }
       }).catch(function () {});
   }
   setTimeout(check, 3000);
+  // 앱을 다시 열거나 돌아올 때도 확인 (폰은 앱이 꺼지지 않고 백그라운드에 남아 있음)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
 })();
