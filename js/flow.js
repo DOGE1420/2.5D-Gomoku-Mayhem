@@ -26,7 +26,9 @@ function answerCounterUI(yes) {
 // 카드: 1번 누르면 크게 확대, 확대된 카드를 한 번 더 누르면 발동
 function onCardClick(i) {
   if (curScreen !== 'game' || !humanTurn() || G.gameOver || busy > 0 || G.draft || G.alk || G.counter || G.startQueue) return;
-  if (inspectIdx !== i) { inspectIdx = i; inspectLegend = false; hideLegendHint(); sfx('card'); return; }
+  var spent = G.used[G.current] && !(G.pending && !G.pending.legend && G.pending.handIndex === i);
+  if (inspectIdx !== i) { inspectIdx = i; inspectLegend = false; hideLegendHint(); if (spent) showUsedHint(); sfx('card'); return; }
+  if (spent) { showUsedHint(); return; }                                         // 이번 턴에 이미 카드를 씀
   var mesh = cardMeshes[i], id = G.hand[viewer()][i];
   var snap = { id: id, x: mesh.position.x, y: mesh.position.y, s: mesh.scale.x };
   if (G.pending && !G.pending.legend && G.pending.handIndex === i) { cancelMode(); inspectIdx = -1; return; }   // 대기 중인 카드를 다시 누르면 취소

@@ -16,9 +16,11 @@ function showLegendHint() {
   var p = viewer(), id = G.lg.card[p]; if (!id) return;
   var info = Rules.legendProgress(G, p), c = Rules.LEGEND_BY_ID[id];
   elHint.innerHTML = H(info.done ? t('hint.used') : t('hint.cond', { cond: lang === 'en' && LEGEND_COND_EN[c.id] ? LEGEND_COND_EN[c.id] : c.cond, now: lang === 'en' && info.en ? info.en.replace(/^card to copy: (\w+)$/, function (_, id) { return 'card to copy: ' + cardText(id).name; }) : info.text }) + (info.ok ? t('hint.ok') : ''));
-  elHint.classList.add('show'); elHint.classList.toggle('ok', !!info.ok && !info.done);
+  elHint.classList.add('show'); elHint.classList.toggle('ok', !!info.ok && !info.done); elHint.dataset.k = '';
 }
-function hideLegendHint() { elHint.classList.remove('show'); }
+function hideLegendHint() { elHint.classList.remove('show'); elHint.dataset.k = ''; }
+// 패의 카드를 확대했는데 이번 턴에 이미 카드를 썼을 때
+function showUsedHint() { elHint.innerHTML = H(t('hint.cardUsed')); elHint.classList.add('show'); elHint.classList.remove('ok'); elHint.dataset.k = 'used'; }
 
 // 🧘 무소유 대응 창: 상대가 카드를 쓰려 할 때 (8초 안에 고르지 않으면 넘김)
 var counterTimer = null;

@@ -148,6 +148,7 @@ function rebuildHand() {
 function stepCards(dt) {
   var k = 1 - Math.pow(0.0006, dt), n = cardMeshes.length;
   stepDraft(k); stepLegend(k); stepInfo(dt, k);
+  if (elHint.dataset.k === 'used' && inspectIdx < 0) hideLegendHint();   // 카드 확대를 닫으면 '이미 씀' 안내도 닫음
   var op = dimMesh.material.opacity + (((inspectIdx >= 0 || inspectLegend || inspectInfo >= 0 || infoRevealing() || draftMeshes.length) ? 0.68 : 0) - dimMesh.material.opacity) * k;
   dimMesh.material.opacity = op; dimMesh.visible = op > 0.01;
   if (playedMesh) {                       // 사용한 카드: 직부감일 때만 왼쪽 아래에 표시
