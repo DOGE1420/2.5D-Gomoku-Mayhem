@@ -86,14 +86,14 @@
   .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: url(#rough); overflow: visible; }
   .reel .ic { width: 1em; height: 1em; vertical-align: middle; }
   /* 튜토리얼 건너뛰기 확인 */
-  #skipTut { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
-  #skipTut.show { display: flex; }
-  #skipTut .sbox { width: min(340px, calc(100vw - 32px)); box-sizing: border-box; padding: 22px 22px 20px; text-align: center; color: #f1dca4; font-size: 18px; letter-spacing: 1px;
+  #skipTut, #updBox { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+  #skipTut.show, #updBox.show { display: flex; }
+  #skipTut .sbox, #updBox .sbox { width: min(340px, calc(100vw - 32px)); box-sizing: border-box; padding: 22px 22px 20px; text-align: center; color: #f1dca4; font-size: 18px; letter-spacing: 1px;
     background: linear-gradient(180deg, rgba(30,19,8,.98), rgba(20,12,5,.98)); border: 1px solid #8a6a36; border-radius: 12px; box-shadow: 0 12px 40px #000; }
-  #skipTut .srow { display: flex; gap: 10px; margin-top: 18px; }
-  #skipTut .btn { position: static; flex: 1; padding: 10px 8px; font-size: 15px; background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; transition: border-color .15s, color .15s; }
-  #skipTut .btn:hover { border-color: #b8903c; color: #fff1c8; }
-  #skipTut .btn:focus-visible { outline: 2px solid #e8c062; outline-offset: 2px; }
+  #skipTut .srow, #updBox .srow { display: flex; gap: 10px; margin-top: 18px; }
+  #skipTut .btn, #updBox .btn { position: static; flex: 1; padding: 10px 8px; font-size: 15px; background: #2a1b0d; border: 1px solid #5e4524; color: #e8d6a8; border-radius: 6px; transition: border-color .15s, color .15s; }
+  #skipTut .btn:hover, #updBox .btn:hover { border-color: #b8903c; color: #fff1c8; }
+  #skipTut .btn:focus-visible, #updBox .btn:focus-visible { outline: 2px solid #e8c062; outline-offset: 2px; }
   /* 사용한 카드 기록: 오른쪽에서 나오는 판 (설정 창과 같은 색) */
   #historyBtn { display: none; } body.in-game #historyBtn { display: inline-flex; align-items: center; gap: 4px; }
   #historyCount { font-size: 12px; color: #d6b46a; font-variant-numeric: tabular-nums; } #historyCount:empty { display: none; }
@@ -291,6 +291,7 @@
 </div>
 <div id="tutBox"><div id="tutText"></div><button id="tutBtn" class="btn"></button></div>
 <div id="skipTut" role="dialog" aria-modal="true" aria-labelledby="skipTutQ"><div class="sbox"><div id="skipTutQ" data-i18n="tut.skip"></div><div class="srow"><button id="skipTutYes" class="btn" data-i18n="yes"></button><button id="skipTutNo" class="btn" data-i18n="no"></button></div></div></div>
+<div id="updBox" role="dialog" aria-modal="true" aria-labelledby="updQ"><div class="sbox"><div id="updQ"></div><div class="srow"><button id="updYes" class="btn"></button><button id="updNo" class="btn"></button></div></div></div>
 <audio id="bgm" loop preload="auto" src="assets/audio/bgm-menu.mp3"></audio>
 
 <div id="vignette"></div>
@@ -343,5 +344,7 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/net.js"></script>
 <script src="js/main.js"></script>
+<script src="js/build.js"></script>
+<script src="js/update.js"></script>
 </body>
 </html>

@@ -48,6 +48,8 @@ jobs:
           mkdir -p desktop/app
           cp -r index.html js assets desktop/app/
           rm -rf "desktop/app/assets/models/Animated Robot by Quaternius"
+          # 앱 업데이트 알림용 빌드 번호 (커밋 시각) — js/update.js
+          echo "window.APP_BUILD = { v: $(git log -1 --format=%ct), sha: '$(git rev-parse --short HEAD)' };" > desktop/app/js/build.js
 
       - name: Build
         working-directory: desktop
@@ -63,7 +65,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view pc >/dev/null 2>&1 || gh release create pc --title "PC (Windows · macOS)" --notes "최신 main 빌드" --latest=false || true
+          # 라벨 "build N" 이 앱의 업데이트 확인 기준. 큰 파일은 가끔 실패해서 다시 시도
+          V=$(git log -1 --format=%ct)
           for f in desktop/dist/GomokuMayhem*.exe desktop/dist/GomokuMayhem-mac-*.zip; do
-            [ -f "$f" ] && gh release upload pc "$f" --clobber
+            [ -f "$f" ] || continue
+            for i in 1 2 3; do gh release upload pc "$f#build $V" --clobber && break; [ $i = 3 ] && exit 1; sleep 20; done
           done
-          true

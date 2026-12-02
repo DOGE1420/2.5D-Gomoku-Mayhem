@@ -48,6 +48,8 @@ jobs:
           mkdir -p www
           cp -r index.html js assets www/
           rm -rf "www/assets/models/Animated Robot by Quaternius"
+          # 앱 업데이트 알림용 빌드 번호 (커밋 시각) — js/update.js
+          echo "window.APP_BUILD = { v: $(git log -1 --format=%ct), sha: '$(git rev-parse --short HEAD)' };" > www/js/build.js
 
       - name: Capacitor Android
         run: |
@@ -74,4 +76,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "Android APK" --notes "최신 main 빌드" --latest
-          gh release upload apk gomoku-mayhem.apk --clobber
+          # 라벨 "build N" 이 앱의 업데이트 확인 기준
+          gh release upload apk "gomoku-mayhem.apk#build $(git log -1 --format=%ct)" --clobber

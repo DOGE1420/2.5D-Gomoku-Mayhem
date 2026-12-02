@@ -13,7 +13,7 @@
     "appId": "com.doge1420.gomokumayhem",
     "productName": "Gomoku Mayhem",
     "asar": false,
-    "files": ["main.js", "app/**/*"],
+    "files": ["main.js", "preload.js", "app/**/*"],
     "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "artifactName": "GomokuMayhem.exe" },
     "mac": { "target": [{ "target": "zip", "arch": ["x64", "arm64"] }], "artifactName": "GomokuMayhem-mac-${arch}.zip", "identity": null },
     "publish": null
