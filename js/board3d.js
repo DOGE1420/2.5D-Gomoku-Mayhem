@@ -70,7 +70,7 @@ scene.add(chainGroup);
 // 연속 착수의 거리 제한 · 상대 풍차 주변 8칸: 내 차례에 돌을 둘 수 없는 빈 칸
 function syncChainZone() {
   var cells = [];
-  if (G && !G.gameOver && !G.alk && !G.pending && !G.draft && humanTurn() && !Rules.isDark(G)) {
+  if (G && busy === 0 && !G.gameOver && !G.alk && !G.pending && !G.draft && humanTurn() && !Rules.isDark(G)) {
     var chain = G.done > 0 && G.done < G.needed && G.placed.length && G.lg.big !== G.current;
     for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
       if (G.board[r][c] !== EMPTY) continue;
@@ -164,7 +164,7 @@ function syncMarkers() {
     rg.rotation.x = -Math.PI / 2; grp.add(rg); markerGroup.add(grp);
   });
   G.windmills.forEach(function (w) {                                  // 풍차: 돌 위의 작은 풍차
-    if (!Rules.isStone(G.board[w.r][w.c]) || Rules.isDark(G)) return;
+    if (!Rules.isStone(G.board[w.r][w.c]) || Rules.isDark(G) || G.alk) return;   // 알까기 중에는 돌이 움직이므로 숨김
     var p = cellAt(w.r, w.c), grp = new THREE.Group(); grp.position.set(p.x, 0.36, p.z);
     addBox(grp, 0.05, 0.4, 0.05, 0xcdbd95, 0, 0.15, 0);
     var blades = new THREE.Group(); blades.position.y = 0.36;
@@ -478,7 +478,7 @@ function handleEvent(e) {
     case 'legendPicked': case 'ability': case 'risk': handDirty = true; return 0;
     case 'turn': onTurnChanged(); tutOnTurn(); return 0.15;
     case 'draft': if (botColor && e.p === botColor) return 0.3; openDraftUI(e.picks, e.kind, e.refresh, e.p); return 0.3;
-    case 'alkTurn': startAlkUI(); return 0;
+    case 'alkTurn': startAlkUI(); syncMarkers(); syncMarkersExtra(); return 0;
     case 'alkSnap': finishAlkUI(e.stones); return 0.4;
     case 'win': highlightLine(e.line, e.cells); sfx('win'); if (tutOnWin()) return 0; campOnEnd(e.p); tween(0.9, function () {}, function () { document.getElementById('bannerText').innerHTML = H(t('banner.win', { who: t(e.p === BLACK ? 'who.black' : 'who.white') })); if (gameMode !== 'campaign') elBanner.style.display = 'flex'; }); return 0;
     case 'resign': sfx('boom'); campOnEnd(e.winner); tween(0.5, function () {}, function () { document.getElementById('bannerText').innerHTML = H(t('banner.resign', { who: t(e.p === BLACK ? 'who.black' : 'who.white'), winner: t(e.winner === BLACK ? 'who.black' : 'who.white') })); if (gameMode !== 'campaign') elBanner.style.display = 'flex'; }); return 0;
@@ -498,7 +498,9 @@ function runEvents(evs, after) {
   var i = 0; busy++;
   (function next() {
     if (i >= evs.length) { syncAll(); busy--; if (after) after(); return; }
-    var d = handleEvent(evs[i++]);
-    if (d > 0) tween(d, function () {}, next); else next();
+    var e = evs[i++], d = handleEvent(e);
+    var moved = e && (e.t === 'move' || e.t === 'quake' || e.t === 'sandstorm' || e.t === 'alkSnap');   // 돌이 움직였으면 풍차 표시도 새 자리로
+    var go = moved ? function () { syncMarkers(); syncMarkersExtra(); next(); } : next;
+    if (d > 0) tween(d, function () {}, go); else go();
   })();
 }
