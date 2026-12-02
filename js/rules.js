@@ -130,6 +130,7 @@
     if (opts.zone === false) G.noZone = true;
     if (opts.zoneStart) G.zoneStart = opts.zoneStart;
     if (opts.forceLegend) G.forceLegend = opts.forceLegend;
+    if (opts.noLegend) G.noLegend = opts.noLegend;          // 봇전: 나오지 않는 전설 카드 (실명은 봇에게 의미 없음)
     if (opts.hand) { if (opts.hand[1]) G.hand[1] = opts.hand[1].slice(); if (opts.hand[2]) G.hand[2] = opts.hand[2].slice(); }
     if (opts.legends) {                                    // 시작: 흑 → 백 순서로 전설 카드 3장 중 1장
       G.startQueue = [BLACK, WHITE];
@@ -331,7 +332,7 @@
   }
   function draftPicks(G, p, kind) {
     if (kind === 'legend' && G.forceLegend && G.forceLegend[p]) return [G.forceLegend[p]];   // 캠페인: 정해진 전설 카드
-    if (kind === 'legend') return shuffle(G, LEGENDS.map(function (c) { return c.id; })).slice(0, 3);
+    if (kind === 'legend') return shuffle(G, LEGENDS.map(function (c) { return c.id; }).filter(function (id) { return !G.noLegend || G.noLegend.indexOf(id) < 0; })).slice(0, 3);
     return weightedSample(G, draftSize(G, p));
   }
   function openDraft(G, p, kind) {

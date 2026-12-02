@@ -271,7 +271,7 @@
     var lg = G.lg; lg.king[p] = null;
     var n = 0;
     while (G.hand[p].length < C.handLimit(G, p) && n < 10) { C.grantRandomCard(G, p); n++; }
-    var pool = R.LEGENDS.filter(function (c) { return c.id !== 'king'; });
+    var pool = R.LEGENDS.filter(function (c) { return c.id !== 'king' && !(G.noLegend && G.noLegend.indexOf(c.id) >= 0); });
     var next = pool[Math.floor(C.rnd(G) * pool.length)];
     lg.card[p] = next.id; lg.done[p] = false;                     // 새 전설 카드는 다시 비공개
     ev(G, { t: 'kingReturn', p: p, n: n });
