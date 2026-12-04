@@ -2,8 +2,17 @@
 'use strict';
 
 var elToast = document.getElementById('toast'), toastTimer = null;
+// 알림 위치: 차례 표시 · 예고 줄 · 튜토리얼 안내 상자 아래 (겹치지 않게, 매 프레임 main.js 에서도 맞춤)
+function placeToast() {
+  if (!elToast.classList.contains('show')) return;
+  var y = 0;
+  ['hud', 'tutBox'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getClientRects().length && el.offsetHeight) y = Math.max(y, el.getBoundingClientRect().bottom); });
+  var v = y ? Math.round(y + 8) + 'px' : '';
+  if (elToast.style.top !== v) elToast.style.top = v;
+}
 function toast(text, ms) {
   elToast.innerHTML = H(text); elToast.classList.add('show');
+  placeToast();
   clearTimeout(toastTimer); toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, ms || 2600);
 }
 

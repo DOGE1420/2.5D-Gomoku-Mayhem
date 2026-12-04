@@ -26,7 +26,7 @@
   #turn.tb { background: rgba(14,10,6,.88); border-color: #8a6a36; color: #f1e2b8; box-shadow: 0 0 14px rgba(0,0,0,.6); }
   #turn.tw { background: rgba(236,226,206,.94); border-color: #8a6a36; color: #2a1b0d; text-shadow: none; box-shadow: 0 0 14px rgba(255,220,160,.35); }
   #turn.pulse { animation: turnPulse .35s ease-out; } @keyframes turnPulse { 0% { transform: scale(1.25); box-shadow: 0 0 28px rgba(255,190,90,.9); } 100% { transform: scale(1); } }
-  #hudSub { margin-top: 6px; font-size: 13px; color: #d8c391; } #hudSub:empty { display: none; } #hudSub span { display: inline-block; white-space: nowrap; margin: 0 8px; }
+  #hudSub { margin-top: 6px; font-size: 13px; color: #d8c391; } #hudSub:empty { display: none; } #hudSub span { display: inline-block; white-space: nowrap; margin: 0 4px; padding: 2px 10px; border-radius: 999px; background: rgba(14,10,6,.72); }
   @media (max-width: 600px) { #turn { font-size: 15px; } .btn { padding: 6px 10px; } #hud { padding: 0 92px 0 104px; } #mapSel { left: 12px; right: auto; top: 12px; max-width: 84px; font-size: 12px; } #endturn { top: 52px; } }
   .btn { position: fixed; top: 12px; padding: 8px 14px; background: #2a1d12; color: #e8d9b5; border: 1px solid #6b4f2e; border-radius: 4px; cursor: pointer; font: inherit; font-size: 13px; }
   .btn:hover { background: #3a2917; }
@@ -74,6 +74,7 @@
   #menu::after, #lobby::after, #side::after, #level::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 38% 46% at 50% 50%, rgba(3,2,1,.93) 0%, rgba(3,2,1,.78) 55%, rgba(3,2,1,0) 100%), radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.7) 100%); }
   #menu > *:not(canvas), #lobby > *:not(canvas), #side > *:not(canvas), #level > *:not(canvas) { position: relative; z-index: 2; }
   #menu h1 { margin-bottom: 44px; font-size: 92px; letter-spacing: 8px; color: #efe6d0; text-shadow: 0 0 30px rgba(0,0,0,.9), 0 4px 0 #000; line-height: 1.05; }
+  html[lang=en] #menu h1 { font-size: min(92px, 9.5vw); }
   #menu .sub { margin: 14px 0 38px; font-size: 15px; color: #a89a78; letter-spacing: 2px; }
   .modes { gap: 2px; width: auto; align-items: center; }
   .mode-btn { display: block; background: none; border: 0; box-shadow: none; border-radius: 0; padding: 6px 26px; text-align: center; color: #d8ccb0; transition: color .1s, letter-spacing .15s; }
@@ -213,6 +214,8 @@
     .box { max-width: 92vw; padding: 14px 16px; }
     #slotBox .reel { width: 58px; height: 70px; line-height: 70px; font-size: 38px; }
     #menu h1 { font-size: clamp(40px, 15vw, 84px); letter-spacing: 3px; white-space: nowrap; }
+    html[lang=en] #menu h1 { font-size: clamp(30px, 9.5vw, 84px); letter-spacing: 1px; }
+    #banner { font-size: 28px; } #bannerText { padding: 0 20px; text-align: center; line-height: 1.35; }
     .mode-btn .mode-name { font-size: 26px; }
     #tutBox { top: calc(max(10px, env(safe-area-inset-top)) + 48px); font-size: 14px; padding: 10px 12px; }
     .screen #lobbyBack, .screen #sideBack, .screen #levelBack { left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); }

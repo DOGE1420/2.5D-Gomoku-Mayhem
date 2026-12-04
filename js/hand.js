@@ -4,6 +4,8 @@
 function visibleWidth() {
   return 2 * 6.5 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
 }
+// 크게 보기 자리: 튜토리얼 안내 상자가 위에 있으면 조금 작게, 아래로 (겹치지 않게)
+function inspectPose(z) { var tb = typeof tut !== 'undefined' && tut && document.getElementById('tutBox').classList.contains('show'); return tb ? { x: 0, y: -0.28, z: z, rz: 0, s: 1.5, tint: 1 } : { x: 0, y: 0, z: z, rz: 0, s: 1.75, tint: 1 }; }
 function viewSize() { var vh = 2 * 6.5 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return { vw: vh * camera.aspect, vh: vh }; }
 
 // 직부감에서 왼쪽 아래에 떠 있는 '사용하기로 한 카드' 한 장
@@ -112,7 +114,7 @@ function clearPlayed() {
 function cardTarget(i, n) {
   var vs = viewSize(), vh = vs.vh, vw = vs.vw;
   var sel = (S.mode && S.pendingIdx === i), hov = hoverCard === i;
-  if (inspectIdx === i) return { x: 0, y: 0.0, z: 0.9, rz: 0, s: 1.75, tint: 1 };   // 자세히 보기: 화면 중앙에 크게
+  if (inspectIdx === i) return inspectPose(0.9);   // 자세히 보기: 화면 중앙에 크게
   // 인스크립션 패: 큰 카드를 겹쳐서 부채꼴로, 평소엔 윗부분만 보이다가 패 쪽을 보면 위로 올라옴
   var up = handUp && inspectIdx < 0;
   var sc = 0.95;
@@ -191,7 +193,7 @@ function rebuildLegend() {
 }
 function legendSlotTarget(o) {
   var vs = viewSize(), hov = o.own && hoverLegend;
-  if (o.own && inspectLegend) return { x: 0, y: 0, z: 0.9, rz: 0, s: 1.75, tint: 1 };            // 자세히 보기: 화면 중앙에 크게
+  if (o.own && inspectLegend) return inspectPose(0.9);            // 자세히 보기: 화면 중앙에 크게
   var portrait = camera.aspect < 0.95, sc = (o.own ? 0.6 : 0.42) * (portrait ? 0.82 : 1), ch = 2.25 * sc;
   var y = o.own ? -vs.vh / 2 + ch / 2 + 0.25 + (hov ? 0.25 : 0) : -vs.vh / 2 + 1.75 + ch / 2;
   if (portrait) y = -vs.vh / 2 + 3.25 + ch / 2 + (hov ? 0.25 : 0);                                // 세로 화면: 패 위쪽에 두어 패와 겹치지 않게 (내 것은 오른쪽, 상대 것은 왼쪽)
@@ -228,7 +230,7 @@ function revealInfo(only) { rebuildInfo(); infoReveal.t = 1; infoReveal.end = pe
 function infoRevealing() { return infoReveal.t > 0 && infoMeshes.length > 0; }
 function infoSlotTarget(i, o) {
   var vs = viewSize(), n = infoMeshes.length;
-  if (inspectInfo === i) return { x: 0, y: 0, z: 0.95, s: 1.75, tint: 1 };
+  if (inspectInfo === i) return inspectPose(0.95);
   if (infoRevealing() && (!infoReveal.only || o.id.indexOf(infoReveal.only) === 0)) {
     var shown = infoMeshes.filter(function (q) { return !infoReveal.only || q.id.indexOf(infoReveal.only) === 0; }), j = shown.indexOf(o);
     var s = camera.aspect < 0.95 ? 0.95 : 1.3, gap = 1.55 * s;

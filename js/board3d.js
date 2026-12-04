@@ -19,6 +19,7 @@ function updateHUD() {
   if (!G.alk && G.needed > 1 && G.done < G.needed && !G.gameOver) tx += ' ' + (G.done + 1) + '/' + G.needed;   // 연속 착수: 몇 번째 수인지
   elTurn.innerHTML = H(tx + (b.length ? '  ' + b.join(' ') : ''));
   elTurn.className = G.gameOver ? '' : (mover === BLACK ? 'tb' : 'tw');
+  elTurn.style.display = G.gameOver ? 'none' : '';                    // 판이 끝나면 차례 표시는 숨김
   var key = G.gameOver ? '' : mover + ':' + G.round + ':' + (G.lg ? G.lg.turnNo : 0);
   if (key && key !== hudTurnKey) { elTurn.classList.remove('pulse'); void elTurn.offsetWidth; elTurn.classList.add('pulse'); }   // 차례가 바뀌면 한 번 반짝
   hudTurnKey = key;
@@ -32,10 +33,10 @@ function nextEventsText() {
   function after(test) { for (var k = 1; k <= 80; k++) if (test(G.round + k)) return k; return 0; }
   var out = [], ev2 = { summer: ['sun', 'ev.heat', function (R) { return R % 5 === 0; }], winter: ['snow', 'ev.cold', function (R) { return R % 5 === 0; }],
     desert: ['cactus', 'ev.sand', function (R) { return R >= 8 && (R - 8) % 4 === 0; }] }[G.map];
-  if (ev2 && !(G.ab[1] === 'umbrella' && G.ab[2] === 'umbrella')) { var n = after(ev2[2]); if (n) out.push(t('hud.next', { icon: '[[' + ev2[0] + ']]', name: t(ev2[1]), n: n })); }
+  if (ev2 && !(G.ab[1] === 'umbrella' && G.ab[2] === 'umbrella')) { var n = after(ev2[2]); if (n) out.push(t(n === 1 ? 'hud.next1' : 'hud.next', { icon: '[[' + ev2[0] + ']]', name: t(ev2[1]), n: n })); }
   if (!G.noZone && G.zone < Rules.ZONE.MAX) {
     var ZS = G.zoneStart || Rules.ZONE.START, z = after(function (R) { return R >= ZS && (R - ZS) % Rules.ZONE.EVERY === 0; });
-    if (z) out.push(t('hud.next', { icon: '[[bolt]]', name: t('ev.zone'), n: z }));
+    if (z) out.push(t(z === 1 ? 'hud.next1' : 'hud.next', { icon: '[[bolt]]', name: t('ev.zone'), n: z }));
   }
   return out.map(function (x) { return '<span>' + x + '</span>'; }).join('');
 }

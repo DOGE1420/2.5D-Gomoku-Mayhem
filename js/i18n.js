@@ -9,7 +9,7 @@ var I18N = {
   ko: {
     'hud.win4': '[[turtle]]4목',
     'hud.win6': '6목',
-    'hud.next': '{icon} {name} {n}라운드 후', 'ev.heat': '폭염', 'ev.cold': '한파', 'ev.sand': '모래폭풍', 'ev.zone': '자기장',
+    'hud.next': '{icon} {name} {n}라운드 후', 'hud.next1': '{icon} {name} 다음 라운드', 'ev.heat': '폭염', 'ev.cold': '한파', 'ev.sand': '모래폭풍', 'ev.zone': '자기장',
     'toast.zoneN': '[[bolt]] 자기장이 줄어듭니다 — 바깥 줄의 돌 {n}개가 사라졌습니다',
     'toast.zone': '[[bolt]] 자기장이 줄어듭니다 (바깥 줄은 이제 둘 수 없음)',
     'toast.zoneWarn': '[[bolt]] 다음 라운드에 자기장이 줄어듭니다 (바깥 한 줄)',
@@ -81,7 +81,7 @@ var I18N = {
   en: {
     'hud.win4': '[[turtle]]4 wins',
     'hud.win6': '6 to win',
-    'hud.next': '{icon} {name} in {n} rounds', 'ev.heat': 'Heatwave', 'ev.cold': 'Cold snap', 'ev.sand': 'Sandstorm', 'ev.zone': 'Zone',
+    'hud.next': '{icon} {name} in {n} rounds', 'hud.next1': '{icon} {name} next round', 'ev.heat': 'Heatwave', 'ev.cold': 'Cold snap', 'ev.sand': 'Sandstorm', 'ev.zone': 'Zone',
     'toast.zoneN': '[[bolt]] The zone closes in — {n} stones on the outer line are gone',
     'toast.zone': '[[bolt]] The zone closes in (the outer line is now off limits)',
     'toast.zoneWarn': '[[bolt]] The zone closes in next round (one outer line)',
@@ -137,7 +137,7 @@ var I18N = {
     'mode.tut': 'Tutorial', 'mode.tut.desc': 'Learn the rules in a minute',
     'mode.local': 'Local', 'mode.local.desc': 'Two players, one device',
     'mode.camp': 'Campaign', 'mode.camp.desc': 'Defeat each opponent in turn', 'camp.learn': 'Learn:', 'camp.locked': 'Beat the previous opponent to unlock', 'camp.go': 'Start', 'camp.next': 'Next opponent', 'camp.retry': 'Try again', 'camp.continue': 'Continue', 'camp.end': 'Campaign complete', 'camp.round1': 'Game 1', 'camp.round2': 'Game 2',
-    'mode.bot': 'Ultra Mega Bot Battle', 'note.botLocked': 'Beat the last campaign opponent (the Dealer) to unlock.', 'camp.unlock': '…As promised. The Ultra Mega Bot Battle is open. Come back any time.', 'mode.bot.desc': 'Play against the AI', 'mode.bot.soon': 'Coming soon',
+    'mode.bot': 'Ultra Mega Bot Battle', 'note.botLocked': 'Beat the last campaign opponent (the Dealer) to unlock.', 'camp.unlock': '…As promised, the Ultra Mega Bot Battle is open. Come back.', 'mode.bot.desc': 'Play against the AI', 'mode.bot.soon': 'Coming soon',
     'mode.mp': 'Multiplayer', 'mode.mp.desc': 'Play online',
     'note.bot': 'Bot matches are coming soon. Try Local mode or the Tutorial for now.',
     'bot.lv': 'Level {n}', 'bot.ultimate': 'Ultimate', 'side.first': 'First (Black)', 'side.second': 'Second (White)', 'side.random': 'Random', 'back': '← Menu', 'first': 'First', 'first.random': '[[dice]] Random', 'first.me': 'Me first', 'first.opp': 'Opponent first',
@@ -154,5 +154,6 @@ var I18N = {
 function t(key, p) {
   var s = (I18N[lang] && I18N[lang][key]) || I18N.ko[key] || key;
   if (p) for (var k in p) s = s.split('{' + k + '}').join(p[k]);
+  if (lang === 'en') s = s.replace(/(^|[^\d.])1 (stone|round|turn|card)s\b/g, '$11 $2');   // 영어 단수: 1 stones → 1 stone
   return s;
 }

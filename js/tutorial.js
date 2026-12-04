@@ -105,16 +105,16 @@ var TUT_STEPS = [
         text: ['가운데 전설 카드를 눌러 받으세요.', 'Click the legend card to take it.'], check: function () { return G.lg.card[1] === 'obelisk' && !G.draft && !G.startQueue; } },
       { start: tutTop(false), text: ['오른쪽 아래 전설 카드를 누르세요.', 'Click your legend card at bottom right.'], check: function () { return inspectLegend || !!G.pending; } },
       { text: ['조건이 맞았어요. 한 번 더 눌러 쓰세요.', 'Condition met. Click again to use it.'], check: function () { return !!G.pending && G.pending.type === 'sacrifice' && topT > 0.85; } },
-      { text: ['바칠 흑돌 3개를 고르세요.', 'Pick three black stones to sacrifice.'], cells: function () { return G.pending ? tutStones(Rules.BLACK) : []; },
+      { text: ['바칠 흑돌 3개를 고르세요.', 'Pick three black stones to sacrifice.'], cells: function () { return G.pending ? tutStones(Rules.BLACK).filter(function (q) { return !(G.pending.picks || []).some(function (k) { return k.r === q[0] && k.c === q[1]; }); }) : []; },
         check: function () { return !!G.pending && G.pending.stage === 'line'; } },
       { text: ['백의 줄 양 끝, 빛나는 두 칸을 누르세요.', 'Click the two glowing ends of White\'s line.'],
-        cells: function () { return G.pending ? [[5, 4], [5, 7]] : []; }, check: function () { return !G.pending && tutRun(5, Rules.WHITE).len === 0; } }
+        cells: function () { var a = G.pending && G.pending.anchor; return G.pending ? [[5, 4], [5, 7]].filter(function (q) { return !a || a.r !== q[0] || a.c !== q[1]; }) : []; }, check: function () { return !G.pending && tutRun(5, Rules.WHITE).len === 0; } }
     ],
     outro: [['백의 줄이 통째로 무너졌어요.', 'White\'s whole line crumbled.']] },
   { title: ['자기장', 'The zone'], hud: true,
     setup: function () {
       reset({ cards: false, map: 'classic', zoneStart: 1 }); G.zoneWarn = true;
-      tutPut([[0, 4], [7, 7], [14, 10]], Rules.BLACK); tutPut([[4, 0], [7, 8], [10, 14]], Rules.WHITE);
+      tutPut([[10, 0], [7, 7], [14, 10]], Rules.BLACK); tutPut([[4, 0], [7, 8], [10, 14]], Rules.WHITE);
     },
     intro: [['판이 길어지면 자기장이 조여 와요.', 'As the game drags on, the zone closes in.'], ['흰 선 바깥은 곧 닫혀요.', 'Everything outside the white line closes soon.']],
     tasks: [
@@ -220,7 +220,8 @@ function tutAllowCell(r, c) {
   if (task.any && !G.pending) return true;
   var cells = task.cells ? task.cells() : null;
   if (cells && cells.some(function (q) { return q[0] === r && q[1] === c; })) return true;
-  if (cells && G.pending && G.pending.type === 'sacrifice' && G.pending.stage === 'line' && r === 5) return true;   // 거신병 줄: 백의 줄 위면 됨
+  if (cells && G.pending && G.pending.type === 'sacrifice' && G.pending.stage === 'line' && r === 5) return true;
+  if (G.pending && G.pending.picks && G.pending.stage !== 'line' && G.pending.picks.some(function (k) { return k.r === r && k.c === c; })) return true;   // 고른 돌을 다시 눌러 취소   // 거신병 줄: 백의 줄 위면 됨
   tutHint(cells && cells.length ? TUT_HINT_CELL : TUT_HINT_WAIT);
   return false;
 }
