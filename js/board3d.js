@@ -28,7 +28,7 @@ function updateHUD() {
 var hudTurnKey = '', elHudSub = document.getElementById('hudSub');
 // 다음 날씨 이벤트 · 자기장까지 남은 라운드 (라운드 = 흑·백이 한 번씩 둔 것)
 function nextEventsText() {
-  if (!G || G.gameOver || (typeof tut !== 'undefined' && tut)) return '';
+  if (!G || G.gameOver || (typeof tut !== 'undefined' && tut && !tut.hud)) return '';
   function after(test) { for (var k = 1; k <= 80; k++) if (test(G.round + k)) return k; return 0; }
   var out = [], ev2 = { summer: ['sun', 'ev.heat', function (R) { return R % 5 === 0; }], winter: ['snow', 'ev.cold', function (R) { return R % 5 === 0; }],
     desert: ['cactus', 'ev.sand', function (R) { return R >= 8 && (R - 8) % 4 === 0; }] }[G.map];
@@ -433,7 +433,7 @@ function handleEvent(e) {
       toast(msg, 3000); return 0.2;
     }
     case 'map': applyThemeFor(e.id); rebuildInfo(); return 0;
-    case 'wall': tutOnWall(e.r, e.c); addWallMesh(e.r, e.c, true); sfx('boom'); burst(cellAt(e.r, e.c), 0x8a7a66, 10); return 0.5;
+    case 'wall': addWallMesh(e.r, e.c, true); sfx('boom'); burst(cellAt(e.r, e.c), 0x8a7a66, 10); return 0.5;
     case 'giant':                                                          // 바위 하나가 떨어져 3×3 칸의 돌을 깨뜨림
       for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
         var rr = e.r + dr, cc = e.c + dc; if (!Rules.inb(rr, cc)) continue;
@@ -477,7 +477,7 @@ function handleEvent(e) {
     case 'slothDone': return 0;
     case 'start': handDirty = true; revealInfo(); return 0;
     case 'legendPicked': case 'ability': case 'risk': handDirty = true; return 0;
-    case 'turn': onTurnChanged(); tutOnTurn(); return 0.15;
+    case 'turn': onTurnChanged(); updateHUD(); return 0.15;                    // 차례 표시는 연출이 끝나길 기다리지 않고 바로
     case 'draft': if (botColor && e.p === botColor) return 0.3; openDraftUI(e.picks, e.kind, e.refresh, e.p); return 0.3;
     case 'alkTurn': startAlkUI(); syncMarkers(); syncMarkersExtra(); return 0;
     case 'alkSnap': finishAlkUI(e.stones); return 0.4;

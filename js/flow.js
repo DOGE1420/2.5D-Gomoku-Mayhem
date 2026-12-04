@@ -62,6 +62,7 @@ function onLegendClick() {
 // 판의 칸 (r=행, c=열): 직부감에서만 동작
 function onCell(r, c) {
   if (curScreen !== 'game' || !humanTurn() || G.gameOver || busy > 0 || G.draft || G.alk || G.counter || G.startQueue || topGoal < 0.5 || topT < 0.85) return;
+  if (typeof tutAllowCell === 'function' && !tutAllowCell(r, c)) return;   // 튜토리얼: 지금 할 일에 맞는 칸만
   if (G.pending) {
     var res = Rules.target(G, r, c), evs = Rules.drain(G);
     if (!res.ok) return;
@@ -115,7 +116,7 @@ function updateHover() {
     if (inb(x, y) && Math.abs(hitPoint.x + HALF - x) < 0.5 && Math.abs(hitPoint.z + HALF - y) < 0.5) hoverCell = [x, y];
     else hoverTable = true;                 // 격자 밖(판 테두리·테이블) = 시점 전환 영역
   }
-  dom.style.cursor = (hoverCard >= 0 || hoverLegend || hoverInfo >= 0 || hoverDraft >= 0 || hoverCell || hoverTable) ? 'pointer' : 'default';
+  dom.style.cursor = (hoverCard >= 0 || hoverLegend || hoverInfo >= 0 || hoverDraft >= 0 || (hoverCell && humanTurn()) || hoverTable) ? 'pointer' : 'default';
   if (alkUI && alkUI.dragging && raycaster.ray.intersectPlane(groundPlane, hitPoint)) aimUpdate(hitPoint);
 }
 dom.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && !(alkUI && alkUI.dragging)) return; setPointer(e); updateHover(); });

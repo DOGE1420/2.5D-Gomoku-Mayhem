@@ -213,7 +213,7 @@ var infoMeshes = [], hoverInfo = -1, inspectInfo = -1, infoReveal = { t: 0, end:
 function rebuildInfo() {
   infoMeshes.forEach(function (o) { handGroup.remove(o.m); o.m.material.dispose(); });
   infoMeshes = []; hoverInfo = inspectInfo = -1;
-  if (!G || tut) return;                                    // 튜토리얼에서는 숨김
+  if (!G || (tut && !tut.info)) return;                     // 튜토리얼에서는 날씨 단계에서만
   var ids = [];
   if (G.map && CARDS['map_' + G.map]) ids.push('map_' + G.map);
   var ab = G.ab && G.ab[viewer()]; if (ab && CARDS['ab_' + ab]) ids.push('ab_' + ab);

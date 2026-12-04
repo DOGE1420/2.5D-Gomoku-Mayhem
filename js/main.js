@@ -41,7 +41,7 @@ var clock = new THREE.Clock(), time = 0;
 var focusT = 0, alkT = 0, alkCam = { x: 0, z: 0 }, Y_UP = new THREE.Vector3(0, 1, 0), lookDir = new THREE.Vector3(), lookRight = new THREE.Vector3();
 function frame() {
   var dt = Math.min(0.05, clock.getDelta()); time += dt;
-  stepAnims(dt); stepRoom(dt); zoneGas.step(dt); botTick(dt); stepParticles(dt); stepCards(dt); stepTotems(dt); stepCardFx(dt); stepEnemy(dt); stepDialog(dt); stepBurns(dt);
+  stepAnims(dt); stepRoom(dt); zoneGas.step(dt); botTick(dt); stepParticles(dt); stepCards(dt); stepTotems(dt); stepCardFx(dt); stepEnemy(dt); stepDialog(dt); stepBurns(dt); if (typeof stepTut === 'function') stepTut(dt);
 
   // 촛불 일렁임
   candles.forEach(function (c) {
@@ -81,8 +81,8 @@ function frame() {
     lx += (alkCam.x - lx) * ae; ly += (0 - ly) * ae; lz += (alkCam.z - 4 - lz) * ae;
     camera.up.lerp(Y_UP, ae).normalize();
   }
-  // 캠페인: 대사 · 카드 고르기 · 로봇의 카드 사용 때 화면이 뒤로 물러나 맞은편 로봇이 보이게
-  var fGoal = (gameMode === 'campaign' && enemy.root && enemy.root.visible && (dlgOpen() || draftMeshes.length || enemy.focusUntil > performance.now())) ? 1 : 0;
+  // 캠페인: 대사 · 로봇의 카드 사용 때 화면이 뒤로 물러나 맞은편 로봇이 보이게 (내가 카드를 고를 때는 시점 그대로)
+  var fGoal = (gameMode === 'campaign' && enemy.root && enemy.root.visible && (dlgOpen() || enemy.focusUntil > performance.now())) ? 1 : 0;
   focusT += (fGoal - focusT) * (1 - Math.pow(0.01, dt));
   if (focusT > 0.001) {
     var fe = focusT * focusT * (3 - 2 * focusT);
@@ -95,7 +95,7 @@ function frame() {
 
   // 고스트 / 링 표시
   ghost.visible = false; ring.visible = false; ring2.visible = false;
-  if (!G.gameOver && hoverCell && hoverCard < 0 && topT > 0.85 && inspectIdx < 0 && !draftMeshes.length && !G.alk && busy === 0) {
+  if (!G.gameOver && humanTurn() && hoverCell && hoverCard < 0 && topT > 0.85 && inspectIdx < 0 && !draftMeshes.length && !G.alk && busy === 0) {
     var rr = hoverCell[1], cc = hoverCell[0], hp = cellAt(rr, cc);
     if (G.pending) {
       if (Rules.isValidTarget(G, rr, cc)) { ring.visible = true; ring.position.set(hp.x, 0.05, hp.z); ring.material.color.set(PEND_COLOR[G.pending.type] || 0xffd27a); }

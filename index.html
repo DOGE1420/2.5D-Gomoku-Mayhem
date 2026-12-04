@@ -25,7 +25,7 @@
   #turn { display: inline-block; font-size: 20px; letter-spacing: 1px; padding: 4px 16px; border-radius: 999px; border: 1px solid transparent; }
   #turn.tb { background: rgba(14,10,6,.88); border-color: #8a6a36; color: #f1e2b8; box-shadow: 0 0 14px rgba(0,0,0,.6); }
   #turn.tw { background: rgba(236,226,206,.94); border-color: #8a6a36; color: #2a1b0d; text-shadow: none; box-shadow: 0 0 14px rgba(255,220,160,.35); }
-  #turn.pulse { animation: turnPulse .9s ease-out; } @keyframes turnPulse { 0% { transform: scale(1.25); box-shadow: 0 0 28px rgba(255,190,90,.9); } 100% { transform: scale(1); } }
+  #turn.pulse { animation: turnPulse .35s ease-out; } @keyframes turnPulse { 0% { transform: scale(1.25); box-shadow: 0 0 28px rgba(255,190,90,.9); } 100% { transform: scale(1); } }
   #hudSub { margin-top: 6px; font-size: 13px; color: #d8c391; } #hudSub:empty { display: none; } #hudSub span { display: inline-block; white-space: nowrap; margin: 0 8px; }
   @media (max-width: 600px) { #turn { font-size: 15px; } .btn { padding: 6px 10px; } #hud { padding: 0 92px 0 104px; } #mapSel { left: 12px; right: auto; top: 12px; max-width: 84px; font-size: 12px; } #endturn { top: 52px; } }
   .btn { position: fixed; top: 12px; padding: 8px 14px; background: #2a1d12; color: #e8d9b5; border: 1px solid #6b4f2e; border-radius: 4px; cursor: pointer; font: inherit; font-size: 13px; }
@@ -187,6 +187,7 @@
   .screen #lobbyBack, .screen #sideBack, .screen #levelBack { position: absolute; left: 12px; top: 12px; }
   #tutBox { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); width: min(640px, 90vw); padding: 12px 18px; background: rgba(20,12,4,.93); color: #f1e2b8; border: 1px solid #b8901c; border-radius: 8px; text-align: center; display: none; z-index: 18; line-height: 1.5; font-size: 15px; }
   #tutBox.show { display: block; } #tutBtn { position: static; margin-top: 10px; display: none; }
+  #tutBox .tstep { display: block; font-size: 12px; letter-spacing: .08em; color: #c9a052; margin-bottom: 2px; } #tutBox { transition: border-color .2s, color .2s; } #tutBox.hint { border-color: #d0603a; color: #ffcfb0; }
   #tutBox.full { left: 0; top: 0; right: 0; bottom: 0; width: auto; transform: none; border: 0; border-radius: 0; background: rgba(12,7,3,.96); z-index: 25; flex-direction: column; align-items: center; justify-content: center; padding: 24px; font-size: 22px; line-height: 1.7; }
   #tutBox.full.show { display: flex; } #tutBox.full #tutText { max-width: 720px; word-break: keep-all; } #tutBox.full #tutBtn { margin-top: 28px; font-size: 18px; padding: 12px 30px; }
   #banner { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; background: rgba(0,0,0,.6); color: #f1e2b8; font-size: 40px; text-shadow: 0 3px 10px #000; }
