@@ -99,7 +99,7 @@
       if (Rn >= ZS && (Rn - ZS) % ZONE.EVERY === 0) zoneShrink(G);
     }
   };
-  // ☠️ 데스매치: 양쪽 모두 승리 줄(5목/6목)을 만들 수 없게 되면 턴마다 무작위 돌 삭제 (1개 → 2개 → 3개 …)
+  // ☠️ 데스매치: 양쪽 모두 승리 줄(5목/6목)을 만들 수 없게 되면 턴마다 무작위 돌 삭제 (1개 → 2개 → … 최대 5개)
   function canStillWin(G, p) {
     var wrap = G.map === 'space', lens = [G.winLength];
     if (G.winOver[p]) lens.push(G.winOver[p]);
@@ -125,7 +125,7 @@
     if (G.gameOver || canStillWin(G, BLACK) || canStillWin(G, WHITE)) return;
     var list = stonesOf(G, BLACK).map(function (q) { q.p = BLACK; return q; }).concat(stonesOf(G, WHITE).map(function (q) { q.p = WHITE; return q; }));
     G.dm++;
-    var n = Math.min(G.dm, list.length);
+    var n = Math.min(G.dm, 5, list.length);                       // 최대 5개
     ev(G, { t: 'deathmatch', n: n });
     for (var i = 0; i < n; i++) {
       var j = i + Math.floor(C.rnd(G) * (list.length - i)), q = list[j]; list[j] = list[i]; list[i] = q;
