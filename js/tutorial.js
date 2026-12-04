@@ -73,21 +73,27 @@ var TUT_STEPS = [
     outro: [['카드는 한 턴에 한 장만 쓸 수 있어요.', 'You can play one card per turn.']] },
   { title: ['카드 고르기', 'Picking cards'],
     setup: function () { reset({ zone: false, map: 'classic' }); tutPut([[7, 7], [8, 8]], Rules.BLACK); tutPut([[7, 8], [6, 6]], Rules.WHITE); G.placedCount = { 1: 2, 2: 2 }; },
-    intro: [['돌을 3개 둘 때마다 카드를 받아요.', 'Every third stone, you draw a card.']],
+    intro: [['돌을 3개 둘 때마다 카드를 받아요.', 'Every third stone, you draw a card.'], ['세 장 중 한 장을 골라 패에 넣어요.', 'Pick one of three for your hand.']],
     tasks: [
       { start: tutTop(true), text: ['흑돌을 하나 두세요. 세 번째 돌이에요.', 'Place a black stone. It\'s your third.'], any: true, check: function () { return !!G.draft; } },
       { text: ['세 장 중 한 장을 골라 패에 넣으세요.', 'Pick one of the three for your hand.'], check: function () { return !G.draft && G.hand[1].length > 0; } }
     ],
     outro: [['고른 카드는 아래 패에 쌓여요.', 'Picked cards go to your hand below.']] },
   { title: ['날씨 · 시작 상황', 'Weather & start'], info: true, hud: true,
-    setup: function () { reset({ cards: false, zone: false, map: 'summer', ability: 'pouch', risk: 'heavy' }); },
-    intro: [['판마다 날씨와 시작 조건이 정해져요.', 'Each game sets its weather and start rules.'], ['왼쪽 위 카드에서 볼 수 있어요.', 'You\'ll find them at the top left.']],
+    setup: function () {
+      reset({ zone: false, map: 'summer', ability: 'clover' }); G.round = 4;   // 여름: 5라운드마다 녹음 → 한 라운드 뒤에 녹는 걸 보여 줌
+      tutPut([[7, 6], [7, 7], [8, 8]], Rules.BLACK); tutPut([[6, 6], [6, 8], [8, 6]], Rules.WHITE);
+    },
+    intro: [['판마다 날씨가 정해져요. 이번엔 여름이죠.', 'Each game has its weather. Tonight, summer.'], ['여름엔 5라운드마다 돌이 녹아요.', 'In summer, stones melt every 5 rounds.']],
     tasks: [
-      { start: tutTop(false), text: ['왼쪽 위 첫 카드, 날씨를 누르세요.', 'Click the first card at top left: weather.'], check: function () { return inspectInfo === 0; } },
-      { text: ['두 번째 카드, 시작 능력을 누르세요.', 'Click the second card: start ability.'], check: function () { return inspectInfo === 1; } },
-      { text: ['세 번째 카드, 흑의 리스크를 누르세요.', 'Click the third card: Black\'s risk.'], check: function () { return inspectInfo === 2; } }
+      { start: tutTop(true), text: ['돌을 하나 두고 라운드를 넘기세요.', 'Place a stone and let the round pass.'], any: true,
+        white: function () { return tutFirstEmpty([[5, 5], [9, 9], [5, 9], [9, 5]]); }, check: function () { return G.round >= 5 && G.current === Rules.BLACK; } },
+      { say: [['흑과 백이 하나씩 녹아 사라졌죠?', 'One black and one white melted away.'], ['판마다 시작 능력도 하나 정해져요.', 'Each game also sets a start ability.'], ['이번 능력은 행운. 카드를 네 장 중에 골라요.', 'Tonight it\'s Luck: pick from four cards.']],
+        start: function () { G.placedCount[Rules.BLACK] = 2; setTopView(true, true); },
+        text: ['흑돌을 하나 두세요. 세 번째 돌이에요.', 'Place a black stone. It\'s your third.'], any: true, check: function () { return !!G.draft; } },
+      { text: ['네 장 중 한 장을 고르세요.', 'Pick one of the four.'], check: function () { return !G.draft && G.hand[1].length > 0; } }
     ],
-    outro: [['날씨는 정해진 라운드마다 판을 흔들어요.', 'Weather shakes the board every few rounds.'], ['시작 능력은 둘 다 똑같이 받아요.', 'Both players get the same start ability.'], ['먼저 두는 흑은 리스크를 하나 안아요.', 'Black moves first, so Black carries a risk.']] },
+    outro: [['보통은 세 장, 행운이면 네 장이에요.', 'Usually three cards. With Luck, four.'], ['날씨와 능력은 왼쪽 위 카드에서 봐요.', 'Weather and ability sit at the top left.']] },
   { title: ['전설 카드', 'Legend cards'],
     setup: function () {
       reset({ cards: false, zone: false, map: 'classic' });
@@ -171,9 +177,10 @@ function tutStage(step) {
 }
 function tutTask(i) {
   tut.task = i; tut.adv = false; tut.hint = null;
-  var task = tutCur();
-  if (task.start) task.start();
-  tutRender();
+  var task = tutCur(), token = tut.token;
+  var go = function () { if (!tut || tut.token !== token) return; if (task.start) task.start(); tutRender(); };
+  if (task.say) { dialog(task.say.map(function (l) { return { text: TT(l) }; }), go); tutRender(); }   // 할 일 전에 짧은 대사
+  else go();
 }
 function tutAdvance() {
   var token = tut.token, S = TUT_STEPS[tut.step];
@@ -242,4 +249,7 @@ function tutRings(cells, dt) {
 function tutDone() { try { return localStorage.getItem('omok_tut_done') === '1'; } catch (e) { return false; } }
 function tutMarkDone() { try { localStorage.setItem('omok_tut_done', '1'); } catch (e) {} }
 function startTutorial() { endGameScreens(); botStop(); gameMode = 'tutorial'; bgmNewGame(); showScreen('game'); tutStage(0); }
-$('tutBtn').addEventListener('click', function () { var c = typeof camp !== 'undefined' && camp; endTutorial(); if (c) campEnter(); else startLocal(); });   // 끝: 캠페인 1단계(견습생)와 대결
+$('tutBtn').addEventListener('click', function () {                     // 끝: 튜토리얼 판을 치우고 캠페인 1단계(견습생)와 대결
+  var c = typeof camp !== 'undefined' && camp; endTutorial();
+  if (c) { gameMode = 'campaign'; reset({ cards: false, zone: false, map: 'classic' }); campEnter(); } else startLocal();
+});
