@@ -120,7 +120,7 @@
       next: { giant: 0 }, giants: [], peek: null,
       lg: lgFresh(), winOver: {}, immune: [], sturdy: { 1: 0, 2: 0 }, ab: { 1: null, 2: null }, risk: { 1: null, 2: null }, refresh: { 1: 1, 2: 1 },
       startQueue: null, counter: null, sloth: null, lgUsedThisTurn: false,
-      round: 0, noMoveStreak: 0, map: 'classic', zone: 0, zoneWarn: false, frozen: [],
+      round: 0, noMoveStreak: 0, dm: 0, map: 'classic', zone: 0, zoneWarn: false, frozen: [],
       alk: null, ev: [], log: []
     };
     for (var r = 0; r < SIZE; r++) { G.board.push([]); for (var c = 0; c < SIZE; c++) G.board[r].push(EMPTY); }
@@ -323,6 +323,7 @@
     G.done = 0; G.needed = 1; G.placed = [];
     G.used[G.current] = false;
     ev(G, { t: 'turn', p: G.current });
+    if (H.deathmatch) H.deathmatch(G);                   // 아무도 승리 줄을 못 만들면 돌 삭제 (rules-world.js)
     if (G.skip[G.current]) { G.skip[G.current] = false; passTurn(G); return; }
     // 둘 수 있는 자리가 하나도 없으면 턴을 넘기고, 양쪽 다 없으면 무승부
     if (!G.gameOver && !G.alk && !canPlaceAnywhere(G, G.current)) {

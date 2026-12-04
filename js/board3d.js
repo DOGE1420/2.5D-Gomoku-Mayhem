@@ -400,7 +400,7 @@ function handleEvent(e) {
       if (e.why === 'bomb') return fxBomb(e.r, e.c, function () { dropMesh(e.r, e.c); });
       if (e.why === 'snipe') return fxSnipe(e.r, e.c, function () { dropMesh(e.r, e.c); });
       m = dropMesh(e.r, e.c);
-      burst(cellAt(e.r, e.c), { snipe: 0xff4a3a, melt: 0xff9a3a, tsunami: 0x5aa8ff, zone: 0xb070ff, smash: 0xd0b080 }[e.why] || 0xff8a2a, e.why === 'snipe' ? 14 : 22); sfx(e.why === 'snipe' ? 'place' : 'boom');
+      burst(cellAt(e.r, e.c), { snipe: 0xff4a3a, melt: 0xff9a3a, tsunami: 0x5aa8ff, zone: 0xb070ff, deathmatch: 0xff2a2a, smash: 0xd0b080 }[e.why] || 0xff8a2a, e.why === 'snipe' ? 14 : 22); sfx(e.why === 'snipe' ? 'place' : 'boom');
       return e.why === 'snipe' ? 0.3 : (e.why === 'zone' || e.why === 'melt' || e.why === 'tsunami') ? 0.15 : 0.45;
     case 'move':
       m = meshes[e.from.r][e.from.c]; if (!m) return 0;
@@ -422,6 +422,7 @@ function handleEvent(e) {
     case 'zone':
       for (var zr = 0; zr < N; zr++) for (var zc = 0; zc < N; zc++) if (Rules.ringOf(zr, zc) === e.zone - 1) { if (meshes[zr][zc]) dropMesh(zr, zc); addWallMesh(zr, zc, true); }
       sfx('boom'); camShake = 1; toast(e.n ? t('toast.zoneN', { n: e.n }) : t('toast.zone'), 3000); return 0.8;
+    case 'deathmatch': toast(t('toast.dm', { n: e.n }), 3000); sfx('boom'); camShake = 1; return 0.6;
     case 'zoneWarn': toast(t('toast.zoneWarn'), 3000); sfx('card'); return 0.2;
     case 'disaster': {
       var who = t(e.owner === BLACK ? 'who.b' : 'who.w'), dir = e.dirKey ? t('dir.' + e.dirKey) : e.dir;

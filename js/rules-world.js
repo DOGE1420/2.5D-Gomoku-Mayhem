@@ -99,5 +99,41 @@
       if (Rn >= ZS && (Rn - ZS) % ZONE.EVERY === 0) zoneShrink(G);
     }
   };
+  // ☠️ 데스매치: 양쪽 모두 승리 줄(5목/6목)을 만들 수 없게 되면 턴마다 무작위 돌 삭제 (1개 → 2개 → 3개 …)
+  function canStillWin(G, p) {
+    var wrap = G.map === 'space', lens = [G.winLength];
+    if (G.winOver[p]) lens.push(G.winOver[p]);
+    var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (var li = 0; li < lens.length; li++) {
+      var L = lens[li];
+      for (var r = 0; r < SIZE; r++) for (var c = 0; c < SIZE; c++) for (var d = 0; d < 4; d++) {
+        var ok = true;
+        for (var k = 0; k < L && ok; k++) {
+          var rr = r + dirs[d][0] * k, cc = c + dirs[d][1] * k;
+          if (wrap) { rr = (rr + SIZE) % SIZE; cc = (cc + SIZE) % SIZE; }
+          if (!R.inb(rr, cc) || C.isZoneCell(G, rr, cc)) { ok = false; break; }
+          var v = G.board[rr][cc];
+          if (v === WALL) ok = G.frozen.some(function (f) { return f.r === rr && f.c === cc && f.owner === p; });
+          else ok = v === EMPTY || v === p;
+        }
+        if (ok) return true;
+      }
+    }
+    return false;
+  }
+  R.H.deathmatch = function (G) {
+    if (G.gameOver || canStillWin(G, BLACK) || canStillWin(G, WHITE)) return;
+    var list = stonesOf(G, BLACK).map(function (q) { q.p = BLACK; return q; }).concat(stonesOf(G, WHITE).map(function (q) { q.p = WHITE; return q; }));
+    G.dm++;
+    var n = Math.min(G.dm, list.length);
+    ev(G, { t: 'deathmatch', n: n });
+    for (var i = 0; i < n; i++) {
+      var j = i + Math.floor(C.rnd(G) * (list.length - i)), q = list[j]; list[j] = list[i]; list[i] = q;
+      C.removeStoneAt(G, q.r, q.c); C.lgLose(G, q.p, q.r, q.c, 0);
+      ev(G, { t: 'remove', r: q.r, c: q.c, p: q.p, why: 'deathmatch' });
+    }
+    C.pruneTraps(G);
+  };
+  R.H.deathmatch.canStillWin = canStillWin;
   R.H.tsunami = tsunami;
 })(typeof window !== 'undefined' ? window.Rules : (typeof require === 'function' ? require('./rules.js') : self.Rules));
