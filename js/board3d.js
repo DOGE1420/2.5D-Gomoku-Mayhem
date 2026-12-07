@@ -14,7 +14,7 @@ function updateHUD() {
   var b = [];                                   // 작은 상태 표시만
   if (G.next.giant === G.current) b.push('[[rock]]');
   if (G.winOver[G.current]) b.push(t('hud.win4'));
-  if (G.winLength === 6) b.push(t('hud.win6'));
+  if (G.winLength === 6) b.push(t('hud.win6'));   // 식스센스
   var mover = G.alk ? G.alk.order[G.alk.idx] : G.current;
   if (!G.alk && G.needed > 1 && G.done < G.needed && !G.gameOver) tx += ' ' + (G.done + 1) + '/' + G.needed;   // 연속 착수: 몇 번째 수인지
   elTurn.innerHTML = H(tx + (b.length ? '  ' + b.join(' ') : ''));
@@ -474,6 +474,7 @@ function handleEvent(e) {
     case 'king': sfx('magic'); toast(t('toast.king'), 2600); return 0.3;
     case 'kingLost': toast(t('toast.kingLost'), 2400); return 0.2;
     case 'kingReturn': handDirty = true; sfx('win'); toast(t('toast.kingReturn'), 3200); return 0.5;
+    case 'need6': toast(t('toast.need6'), 3000); return 0.2;
     case 'rule': if (e.turtle) toast(t('toast.turtle'), 2600); else toast(t('toast.six'), 2600); return 0.2;
     case 'slothDone': return 0;
     case 'start': handDirty = true; revealInfo(); return 0;

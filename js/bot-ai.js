@@ -480,10 +480,9 @@ var BotAI = (function () {
         }
         case 'sixsense': {
           if (winLength === 6) break;
-          winLength = 6; G.winLength = 6;
-          g = evalBoard(me, blocked) - base;
-          var oppWins6 = findWinCells(opp, blocked[opp]).length;
-          winLength = G.winLength = 5;
+          var oppWins6;
+          try { winLength = 6; G.winLength = 6; g = evalBoard(me, blocked) - base; oppWins6 = findWinCells(opp, blocked[opp]).length; }
+          finally { winLength = G.winLength = 5; }                       // 실제 판(G)을 잠깐 바꿔 보는 것이므로 꼭 되돌림
           if (oppWins.length && !oppWins6) consider(idx, 45000);
           else if (g > 150 * scale) consider(idx, 300 + g);
           else if (overflowSoon && idx === 0 && g > -150) consider(idx, 200);

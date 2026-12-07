@@ -8,7 +8,7 @@ try { lang = localStorage.getItem('omok_lang') === 'en' ? 'en' : 'ko'; } catch (
 var I18N = {
   ko: {
     'hud.win4': '[[turtle]]4목',
-    'hud.win6': '6목',
+    'hud.win6': '[[eye]]6목 승리',
     'hud.next': '{icon} {name} {n}라운드 후', 'hud.next1': '{icon} {name} 다음 라운드', 'ev.heat': '폭염', 'ev.cold': '한파', 'ev.sand': '모래폭풍', 'ev.zone': '자기장',
     'toast.zoneN': '[[bolt]] 자기장이 줄어듭니다 — 바깥 줄의 돌 {n}개가 사라졌습니다',
     'toast.zone': '[[bolt]] 자기장이 줄어듭니다 (바깥 줄은 이제 둘 수 없음)',
@@ -37,6 +37,7 @@ var I18N = {
     'toast.kingReturn': '[[crown]] 왕의 귀환! 패가 가득 차고 새 전설 카드를 받았습니다',
     'toast.turtle': '[[turtle]] 이제 한쪽은 4목으로도 승리합니다',
     'toast.six': '[[eye]] 이제 6목이 되어야 승리합니다',
+    'toast.need6': '[[eye]] 식스센스: 5목은 승리가 아닙니다. 6목을 만드세요',
     'hint.used': '이미 사용함',
     'hint.cardUsed': '이번 턴에 이미 카드를 썼어요. 다음 턴에 쓸 수 있어요.',
     'hint.cond': '조건: {cond}  —  현재: {now}',
@@ -80,7 +81,7 @@ var I18N = {
   },
   en: {
     'hud.win4': '[[turtle]]4 wins',
-    'hud.win6': '6 to win',
+    'hud.win6': '[[eye]]6 to win',
     'hud.next': '{icon} {name} in {n} rounds', 'hud.next1': '{icon} {name} next round', 'ev.heat': 'Heatwave', 'ev.cold': 'Cold snap', 'ev.sand': 'Sandstorm', 'ev.zone': 'Zone',
     'toast.zoneN': '[[bolt]] The zone closes in — {n} stones on the outer line are gone',
     'toast.zone': '[[bolt]] The zone closes in (the outer line is now off limits)',
@@ -109,6 +110,7 @@ var I18N = {
     'toast.kingReturn': '[[crown]] The king returns! A full hand and a new legend card',
     'toast.turtle': '[[turtle]] One side now wins with 4 in a row',
     'toast.six': '[[eye]] Winning now needs 6 in a row',
+    'toast.need6': '[[eye]] Sixth Sense: five doesn\'t win. Make six',
     'hint.used': 'Already used',
     'hint.cardUsed': 'You already used a card this turn. Use it next turn.',
     'hint.cond': 'Condition: {cond}  —  now: {now}',

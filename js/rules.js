@@ -420,6 +420,7 @@
 
     var win = checkWin(G, r, c, cur);
     if (win) { finish(G, cur, [win.start, win.end], win.cells); return { ok: true, win: true }; }
+    if (G.winLength === 6) { G.winLength = 5; var five = checkWin(G, r, c, cur); G.winLength = 6; if (five) ev(G, { t: 'need6', p: cur }); }   // 식스센스: 5목을 만들었지만 6목이어야 승리
     if (!hasEmptyCell(G)) { finish(G, 0); return { ok: true, draw: true }; }
 
     if (countsForDraft) G.placedCount[cur]++;
